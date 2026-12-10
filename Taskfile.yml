@@ -1,0 +1,36 @@
+# The repository's entry point: every task runs tools/ext from the root,
+# which also works alone as `go run ./tools/ext <command>`. Arguments after
+# `--` go to it, e.g. `task test -- dead-links`, `task check -- -live`.
+version: "3"
+
+env:
+  GOARCH: amd64
+
+tasks:
+  list:
+    desc: The extensions, with version, runtime and name
+    cmds: ["go run ./tools/ext list"]
+  test:
+    desc: go test ./... in every Go module, or those of the ids given
+    cmds: ["go run ./tools/ext test {{.CLI_ARGS}}"]
+  vet:
+    desc: gofmt -l and go vet ./... in every Go module
+    cmds: ["go run ./tools/ext vet {{.CLI_ARGS}}"]
+  lint:
+    desc: golangci-lint run ./... in every Go module (.golangci.yml)
+    cmds: ["go run ./tools/ext lint {{.CLI_ARGS}}"]
+  fmt:
+    desc: golangci-lint fmt (gofmt, goimports) in every Go module
+    cmds: ["go run ./tools/ext fmt {{.CLI_ARGS}}"]
+  image:
+    desc: docker build of each docker extension's image (Docker's engine running)
+    cmds: ["go run ./tools/ext image {{.CLI_ARGS}}"]
+  check:
+    desc: smidja explorer's rl extension check on each; -- -live starts each Go extension and runs the conformance check
+    cmds: ["go run ./tools/ext check {{.CLI_ARGS}}"]
+  pack:
+    desc: rl extension pack of each into dist/; -- -key <file>, or SMIDJA_SIGNING_KEY, signs them
+    cmds: ["go run ./tools/ext pack {{.CLI_ARGS}}"]
+  new:
+    desc: A new extension from templates/go-docker, -- <id>
+    cmds: ["go run ./tools/ext new {{.CLI_ARGS}}"]

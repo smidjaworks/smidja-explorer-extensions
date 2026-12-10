@@ -1,0 +1,87 @@
+// Command ext is the repository's one entry point for all its extensions,
+// run from the root (go run ./tools/ext, or the Taskfile's tasks): list
+// them, test, vet, lint and format every Go module, build each Docker image, run
+// smidja explorer's conformance check (rl extension check) against each,
+// pack and sign each (rl extension pack), and make a new one from the
+// template.
+//
+// main.go is the commands; repo.go the repository's extensions and
+// modules; gotools.go go test, go vet and golangci-lint; rl.go the check
+// and the package; live.go a Go extension started here for the check;
+// image.go docker build; newext.go a new extension from the template.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+)
+
+const usage = `ext <command> [flags] [id...]
+
+  list                       the extensions: id, version, runtime, name
+  test [id...]               go test ./... in every Go module (or those of the ids)
+  vet [id...]                gofmt -l and go vet ./...
+  lint [id...]               golangci-lint run ./... (.golangci.yml at the root)
+  fmt [id...]                golangci-lint fmt ./... (gofmt, goimports)
+  image [id...]              docker build of each extension whose runtime is docker
+  check [-live] [-address A -key K] [id...]
+                             rl extension check on each folder; -live also builds
+                             a Go extension, starts it on loopback with a fresh key
+                             and runs the conformance check against it; -address
+                             checks one tool run by hand
+  pack [-key FILE] [id...]   rl extension pack into dist/, signed with FILE or
+                             SMIDJA_SIGNING_KEY (a key file outside the repository)
+  new <id>                   extensions/<id> from templates/go-docker
+
+rl is $RL, else rl on PATH, else ../file-explorer/bin/rl beside this repository.`
+
+// errFailed is a command that ran and found something wrong, said already.
+var errFailed = errors.New("failed")
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		if !errors.Is(err, errFailed) {
+			fmt.Fprintln(os.Stderr, "ext:", err)
+		}
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	if len(args) == 0 {
+		fmt.Println(usage)
+		return errFailed
+	}
+	r, err := findRepo()
+	if err != nil {
+		return err
+	}
+	cmd, rest := args[0], args[1:]
+	switch cmd {
+	case "list":
+		return r.list()
+	case "test", "vet", "lint", "fmt":
+		return r.goTool(cmd, rest)
+	case "image":
+		return r.images(rest)
+	case "check":
+		return r.checkCommand(rest)
+	case "pack":
+		return r.packCommand(rest)
+	case "new":
+		return r.newCommand(rest)
+	}
+	return fmt.Errorf("unknown command %q\n\n%s", cmd, usage)
+}
+
+// flags parses a command's flags, which come before its ids.
+func flags(name string, args []string, define func(*flag.FlagSet)) ([]string, error) {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	define(fs)
+	if err := fs.Parse(args); err != nil {
+		return nil, err
+	}
+	return fs.Args(), nil
+}

@@ -1,27 +1,24 @@
 // Package server is the extension's HTTP side: GET /extension (the
 // manifest as served), POST /hooks/files.command (check the given files'
 // links, streaming progress) and POST /hooks/action (the dialog's buttons),
-// each refused without the app's key.
+// each refused without the app's key; the key, the manifest and the
+// envelope are the kit's (kit/serve).
 //
-// server.go is the routes, the key and the envelope; command.go
-// files.command; links.go the addresses of the given files; runs.go a
-// folder run's totals across its batches; reply.go the replies (tags and a
-// toast, or the dialog); action.go the dialog's actions.
+// server.go is the hooks and the settings; command.go files.command;
+// links.go the addresses of the given files; runs.go a folder run's totals
+// across its batches; reply.go the replies (tags and a toast, or the
+// dialog); action.go the dialog's actions.
 package server
 
 import (
-	"crypto/subtle"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"smidja.app/extensions/dead-links/internal/linkcheck"
-	"smidja.app/extensions/dead-links/internal/protocol"
-	"smidja.app/extensions/dead-links/internal/texts"
+	"smidja.app/extensions/kit/serve"
+	"smidja.app/extensions/kit/texts"
 )
-
-// maxBody is the protocol's limit of a request body.
-const maxBody = 16 << 20
 
 // DeadTag is the tag the dead links' pictures get.
 const DeadTag = "dead link"
@@ -57,59 +54,12 @@ func New(cfg Config) http.Handler {
 		cfg.Deadline = 9 * time.Minute
 	}
 	s := &server{Config: cfg, runs: newRuns()}
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /extension", s.manifest)
-	mux.HandleFunc("POST /hooks/{hook}", s.hook)
-	return s.withKey(mux)
-}
-
-func (s *server) withKey(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got := r.Header.Get("X-Smidja-Key")
-		if s.Key == "" || subtle.ConstantTimeCompare([]byte(got), []byte(s.Key)) != 1 {
-			s.Log.Warn("refused: wrong or missing key", "path", r.URL.Path)
-			protocol.WriteJSON(w, http.StatusUnauthorized,
-				protocol.Fail(protocol.CodeInvalid, s.Texts.Get(texts.Fallback, "error.key")))
-			return
-		}
-		next.ServeHTTP(w, r)
+	return serve.Handler(serve.Config{
+		Key: cfg.Key, Manifest: cfg.Manifest, Texts: cfg.Texts, Log: cfg.Log,
+		Hooks: map[string]serve.Hook{"files.command": s.command, "action": s.action},
 	})
 }
 
-func (s *server) manifest(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(s.Manifest)
-}
-
-func (s *server) hook(w http.ResponseWriter, r *http.Request) {
-	start := time.Now()
-	hook := r.PathValue("hook")
-	req, err := protocol.Decode(http.MaxBytesReader(w, r.Body, maxBody))
-	lang := language(req.Language)
-	s.Log.Info("call", "hook", hook, "call", req.Call.ID, "attempt", req.Call.Attempt)
-	defer func() {
-		s.Log.Info("call done", "hook", hook, "call", req.Call.ID, "ms", time.Since(start).Milliseconds())
-	}()
-	switch {
-	case err != nil:
-		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.invalid", "why", err))
-	case hook == "files.command":
-		s.command(w, r, req, lang)
-	case hook == "action":
-		s.action(w, req, lang)
-	default:
-		s.fail(w, protocol.CodeUnsupported, s.Texts.Get(lang, "error.hook", "hook", hook))
-	}
-}
-
 func (s *server) fail(w http.ResponseWriter, code, message string) {
-	s.Log.Warn("call failed", "code", code, "message", message)
-	protocol.WriteJSON(w, http.StatusOK, protocol.Fail(code, message))
-}
-
-func language(l string) string {
-	if l == "" {
-		return texts.Fallback
-	}
-	return l
+	serve.Fail(w, s.Log, code, message)
 }

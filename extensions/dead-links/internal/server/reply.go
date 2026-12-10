@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"smidja.app/extensions/dead-links/internal/linkcheck"
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 // listMax is the most rows of the core list block.

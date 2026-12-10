@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 // runForget is how long a run's totals are kept after its last batch was

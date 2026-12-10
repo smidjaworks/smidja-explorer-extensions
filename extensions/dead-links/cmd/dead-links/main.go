@@ -1,25 +1,22 @@
 // Command dead-links is the dead link checker, an extension of smidja
 // explorer: an HTTP server on SMIDJA_PORT (default 8080) that answers only
 // calls carrying SMIDJA_KEY. DEAD_LINKS_DIALOG=1 answers Check links with
-// the dialog of the dead links instead of the tags and a toast.
+// the dialog of the dead links instead of the tags and a toast. It listens
+// on DEAD_LINKS_HOST, else SMIDJA_HOST, else 0.0.0.0 (inside its
+// container).
 package main
 
 import (
-	"context"
-	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	deadlinks "smidja.app/extensions/dead-links"
 	"smidja.app/extensions/dead-links/internal/linkcheck"
 	"smidja.app/extensions/dead-links/internal/server"
-	"smidja.app/extensions/dead-links/internal/texts"
+	"smidja.app/extensions/kit/serve"
 )
 
 func main() {
@@ -35,44 +32,24 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	port := envOr("SMIDJA_PORT", "8080")
+	host := serve.Env("DEAD_LINKS_HOST", serve.Env("SMIDJA_HOST", "0.0.0.0"))
 	srv := &http.Server{
-		Addr:              net.JoinHostPort(envOr("DEAD_LINKS_HOST", "0.0.0.0"), port),
+		Addr:              net.JoinHostPort(host, serve.Env("SMIDJA_PORT", "8080")),
 		Handler:           server.New(cfg),
 		ReadHeaderTimeout: 10 * time.Second,
 		WriteTimeout:      11 * time.Minute,
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	go func() {
-		<-ctx.Done()
-		shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		_ = srv.Shutdown(shut)
-	}()
-	log.Info("listening", "addr", srv.Addr, "dialog", cfg.Dialog)
-	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	return nil
+	return serve.Run(log, srv, "dialog", cfg.Dialog)
 }
 
 func config(log *slog.Logger) (server.Config, error) {
-	key := os.Getenv("SMIDJA_KEY")
-	if key == "" {
-		return server.Config{}, errors.New("SMIDJA_KEY is not set; the app gives it when it starts the tool")
-	}
-	t, err := texts.Load(deadlinks.Files)
+	key, err := serve.Key()
 	if err != nil {
 		return server.Config{}, err
 	}
-	raw, err := deadlinks.Files.ReadFile("extension.json")
+	t, served, err := serve.Load(deadlinks.Files)
 	if err != nil {
 		return server.Config{}, err
-	}
-	served, err := t.Served(raw)
-	if err != nil {
-		return server.Config{}, fmt.Errorf("the manifest: %w", err)
 	}
 	return server.Config{
 		Key:           key,
@@ -83,11 +60,4 @@ func config(log *slog.Logger) (server.Config, error) {
 		Dialog:        os.Getenv("DEAD_LINKS_DIALOG") == "1",
 		ProgressEvery: 250 * time.Millisecond,
 	}, nil
-}
-
-func envOr(name, fallback string) string {
-	if v := os.Getenv(name); v != "" {
-		return v
-	}
-	return fallback
 }

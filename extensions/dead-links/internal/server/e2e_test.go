@@ -14,10 +14,10 @@ import (
 
 	deadlinks "smidja.app/extensions/dead-links"
 	"smidja.app/extensions/dead-links/internal/linkcheck"
-	"smidja.app/extensions/dead-links/internal/protocol"
-	"smidja.app/extensions/dead-links/internal/schematest"
 	"smidja.app/extensions/dead-links/internal/server"
-	"smidja.app/extensions/dead-links/internal/texts"
+	"smidja.app/extensions/kit/exttest"
+	"smidja.app/extensions/kit/protocol"
+	"smidja.app/extensions/kit/texts"
 )
 
 // The end-to-end test: the real server in-process behind its key, fake
@@ -159,7 +159,7 @@ func command(site string, index int) map[string]any {
 
 // call sends one files.command and answers its lines, the envelope checked
 // against the schema first.
-func call(t *testing.T, schema *schematest.Schema, ext string, data map[string]any) [][]byte {
+func call(t *testing.T, schema *exttest.Schema, ext string, data map[string]any) [][]byte {
 	t.Helper()
 	env := map[string]any{
 		"protocol": 1,
@@ -192,7 +192,7 @@ func call(t *testing.T, schema *schematest.Schema, ext string, data map[string]a
 
 // answer checks the progress lines and the reply against the schema and
 // answers the reply.
-func answer(t *testing.T, schema *schematest.Schema, lines [][]byte, links int) protocol.CommandReply {
+func answer(t *testing.T, schema *exttest.Schema, lines [][]byte, links int) protocol.CommandReply {
 	t.Helper()
 	if len(lines) < 2 {
 		t.Fatalf("%d lines, want progress and the reply", len(lines))
@@ -226,7 +226,7 @@ func answer(t *testing.T, schema *schematest.Schema, lines [][]byte, links int) 
 }
 
 func TestFolderInTwoBatches(t *testing.T) {
-	schema := schematest.Load(t)
+	schema := exttest.Load(t)
 	site, ext := fakeSites(t), extension(t)
 	var replies []protocol.CommandReply
 	for i := range e2eFolder {

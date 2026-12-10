@@ -1,7 +1,8 @@
 package protocol
 
-// GivenFile is a file as the explorer profile gives it, with the parts this
-// extension reads: the facts and, with file.sources, where it came from.
+// GivenFile is a file as the explorer profile gives it, with the parts the
+// extensions here read: the facts and, with file.sources, where it came
+// from.
 type GivenFile struct {
 	Ref      int64     `json:"ref"`
 	Kind     string    `json:"kind"`
@@ -109,7 +110,7 @@ type TagPair struct {
 	Names []string `json:"names"`
 }
 
-// View is a view the app draws, here in a dialog.
+// View is a view the app draws, in a place or a dialog.
 type View struct {
 	ID     string `json:"id"`
 	Title  string `json:"title,omitempty"`

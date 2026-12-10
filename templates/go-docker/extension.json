@@ -1,0 +1,21 @@
+{
+  "$schema": "https://smidja.app/schema/extensions/explorer-1.json",
+  "protocol": [1],
+  "app": "explorer",
+  "profile": [1],
+  "id": "go-docker-template",
+  "version": "0.1.0",
+  "name": "%name%",
+  "about": "%about%",
+  "icon": { "file": "icon.svg", "fallback": "puzzle" },
+  "publisher": { "id": "smidja", "name": "smidja" },
+  "license": "MIT",
+  "permissions": ["file.facts", "ui.command"],
+  "hooks": ["files.command"],
+  "commands": [
+    { "id": "count", "scope": "files", "label": "%command.count%", "max": 100 }
+  ],
+  "concurrency": 1,
+  "checksKey": true,
+  "run": { "runtime": "docker", "image": "smidja/go-docker-template:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
+}

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 func TestDialogView(t *testing.T) {

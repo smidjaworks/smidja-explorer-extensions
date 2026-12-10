@@ -7,10 +7,10 @@ import (
 	"slices"
 	"strings"
 
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
-func (s *server) action(w http.ResponseWriter, req protocol.Request, lang string) {
+func (s *server) action(w http.ResponseWriter, _ *http.Request, req protocol.Request, lang string) {
 	var data protocol.Action
 	if err := json.Unmarshal(req.Data, &data); err != nil {
 		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.invalid", "why", err))

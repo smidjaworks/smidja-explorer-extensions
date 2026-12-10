@@ -1,8 +1,12 @@
-// Package schematest validates JSON against the smidja family's explorer
-// schema, for tests: smidja-extensions/schema/explorer-1.json beside this
-// repository (or the file SMIDJA_SCHEMA names). A test is skipped with a
-// message when the file is not there.
-package schematest
+// Package exttest is what an extension's tests share: JSON validated
+// against the smidja family's explorer schema, calls made to an extension
+// as the app makes them, and the extension's own files checked.
+//
+// schema.go is the schema: smidja-extensions/schema/explorer-1.json beside
+// this repository (or the file SMIDJA_SCHEMA names); a test is skipped
+// with a message when the file is not there. call.go is a call and its
+// reply; files.go the manifest, the locales and the icon.
+package exttest
 
 import (
 	"bytes"
@@ -46,22 +50,23 @@ func Load(t testing.TB) *Schema {
 	return &Schema{compiler: c, defs: map[string]*jsonschema.Schema{}}
 }
 
-// Path is where the schema is looked for.
+// schemaFile is the schema's path inside the smidja-extensions repository.
+var schemaFile = filepath.Join("smidja-extensions", "schema", "explorer-1.json")
+
+// Path is where the schema is looked for: SMIDJA_SCHEMA, else
+// smidja-extensions beside the nearest folder above the test's that has
+// it, else beside this repository's folder.
 func Path() string {
 	if p := os.Getenv("SMIDJA_SCHEMA"); p != "" {
 		return p
 	}
-	return filepath.Join(moduleRoot(), "..", "..", "smidja-extensions", "schema", "explorer-1.json")
-}
-
-func moduleRoot() string {
 	dir, _ := os.Getwd()
 	for d := dir; ; d = filepath.Dir(d) {
-		if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil {
-			return d
+		if _, err := os.Stat(filepath.Join(d, schemaFile)); err == nil {
+			return filepath.Join(d, schemaFile)
 		}
 		if filepath.Dir(d) == d {
-			return dir
+			return filepath.Join(dir, "..", schemaFile)
 		}
 	}
 }

@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	deadlinks "smidja.app/extensions/dead-links"
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 // command is a call of Check links; on a folder, its one batch.

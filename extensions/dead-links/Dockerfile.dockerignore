@@ -1,10 +1,9 @@
+# The build context is the repository's root; this file is read beside the
+# Dockerfile (BuildKit's <Dockerfile>.dockerignore).
 *
-!go.mod
-!go.sum
-!files.go
-!extension.json
-!locales/
-!cmd/
-!internal/
+!kit/
+!extensions/dead-links/
 **/*_test.go
-internal/schematest/
+kit/exttest/
+extensions/dead-links/Dockerfile*
+extensions/dead-links/README.md

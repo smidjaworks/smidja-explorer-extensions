@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 // links are the addresses of a call's files, each once, in the order met,

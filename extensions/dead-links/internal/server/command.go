@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"smidja.app/extensions/dead-links/internal/linkcheck"
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 // The commands; both check the given files' links.

@@ -9,17 +9,12 @@ import (
 	"testing"
 
 	deadlinks "smidja.app/extensions/dead-links"
-	"smidja.app/extensions/dead-links/internal/protocol"
+	"smidja.app/extensions/kit/protocol"
 )
 
 func TestManifestFilesAreValid(t *testing.T) {
 	f := newFixture(t, false)
-	raw, _ := deadlinks.Files.ReadFile("extension.json")
-	f.schema.Check(t, "manifest", raw)
-	for _, lang := range []string{"en", "cs"} {
-		words, _ := deadlinks.Files.ReadFile("locales/" + lang + ".json")
-		f.schema.Check(t, "locales", words)
-	}
+	f.schema.CheckFiles(t, deadlinks.Files)
 }
 
 func TestServedManifest(t *testing.T) {

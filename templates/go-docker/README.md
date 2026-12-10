@@ -1,0 +1,33 @@
+# Go in Docker template
+
+The starting point of a new extension in Go that runs in Docker: a server behind the app's key with one hook point, `files.command`, whose command Count files answers a toast with the number of files given, and its tests. It is built and tested with the rest of the repository, so it stays working.
+
+Make a new extension from it at the repository's root:
+
+```
+task new -- <id>
+```
+
+That copies this folder to `extensions/<id>/`, puts `<id>` wherever this folder says `go-docker-template` (the manifest, the module, `cmd/`, the Dockerfile) and adds the module to `go.work`. Then:
+
+1. `extension.json`: the permissions, hook points, commands and places it needs (the explorer profile, `smidja-extensions/docs/profiles/explorer.md`); its texts as `%key%`.
+2. `locales/en.json` and `locales/cs.json`: the same keys in both; keep the `error.*` keys, which the kit's server answers with.
+3. `internal/hook/`: the hook points; `serve.Hook` is one call, `serve.Fail` an error in the protocol's shape.
+4. `icon.svg`: square, no script, no outside reference.
+5. A row in the root README's table, and this README rewritten for the extension: what it does, its variables, how to build and add it.
+
+## Build and run
+
+In the copy, from the repository's root (`go-docker-template` here reads as the new id there):
+
+```
+task test                                          every module's tests
+task image -- go-docker-template                   the image (Docker)
+docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/go-docker-template:0.1.0
+```
+
+| Variable | Meaning |
+|---|---|
+| `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
+| `SMIDJA_PORT` | The port, default 8080 |
+| `SMIDJA_HOST` | The address to listen on, default `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |

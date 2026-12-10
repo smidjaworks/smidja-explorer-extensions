@@ -1,7 +1,8 @@
-// Package protocol holds the smidja extension protocol's shapes this
-// extension uses: the request envelope, the reply envelope and its errors,
-// progress lines, the explorer profile's given file and the replies of
-// files.command and action, with the blocks of the dead links' dialog.
+// Package protocol holds the smidja extension protocol's shapes the
+// extensions here use: the request envelope, the reply envelope and its
+// errors, progress lines, the explorer profile's given file, the requests
+// and replies of files.command and action, and the core blocks a view is
+// made of. A shape gains a field when an extension needs it.
 //
 // protocol.go is the envelope and errors; profile.go the explorer
 // profile's requests and replies; write.go writing them to HTTP.
