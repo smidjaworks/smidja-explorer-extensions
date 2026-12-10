@@ -1,5 +1,5 @@
 # Go
-/dead-links/dead-links
+/extensions/dead-links/dead-links
 *.exe
 *.test
 *.out
@@ -10,3 +10,6 @@ coverage.*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Packages (task pack)
+/dist/

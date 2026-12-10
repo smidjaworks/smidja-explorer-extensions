@@ -1,0 +1,11 @@
+{
+  "name": "Šablona Go v Dockeru",
+  "about": "Výchozí bod nového rozšíření: spočítá vybrané soubory.",
+  "command.count": "Spočítat soubory",
+  "toast.count": "Předané soubory: {files}.",
+  "error.key": "Toto volání nenese klíč aplikace.",
+  "error.invalid": "Požadavku nebylo rozumět: {why}.",
+  "error.command": "Neznámý příkaz: {command}.",
+  "error.hook": "Toto rozšíření neobsluhuje {hook}.",
+  "error.nofiles": "Aplikace nepředala žádné soubory."
+}

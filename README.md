@@ -1,53 +1,81 @@
 # smidja explorer extensions
 
-Extensions of smidja explorer, the smidja family's file explorer and reference-image library, made by smidja. Each is a small server the app calls over loopback HTTP, following the family's extension protocol and the explorer profile (the `smidja-extensions` repository: `docs/core/`, `docs/profiles/explorer.md`, `schema/explorer-1.json`).
+Extensions of smidja explorer, the smidja family's file explorer and reference-image library, made by smidja: every one of them, one folder each. Each is a small server the app calls over loopback HTTP, following the family's extension protocol and the explorer profile (the `smidja-extensions` repository beside this one: `docs/core/`, `docs/profiles/explorer.md`, `schema/explorer-1.json`). The samples of the spec (source lookup, the rule engine) stay there.
 
 ## The extensions
 
-| Folder | Extension | What it does | Runtime |
-|---|---|---|---|
-| [dead-links](dead-links) | Dead link checker | Checks the addresses the pictures were saved from and tags the pictures whose page is gone with `dead link` | Docker, Go |
+| Id | Extension | What it does | Runtime | Status |
+|---|---|---|---|---|
+| [dead-links](extensions/dead-links) | Dead link checker | Checks the addresses the pictures were saved from and tags the pictures whose page is gone with `dead link` | Docker, Go | 0.1.0, milestone M1; the image not yet published |
 
-## Dead link checker
-
-Check links, on a folder or on picked files, asks every address of the files' sources (the settled posts, the address saved from, the sidecars' posts) whether it is still there: a HEAD request (a one-byte GET when HEAD is refused), four at a time and two at most on one host, 10 seconds an address, up to five redirects. **Dead** is 404, 410, a site name that does not resolve, or a refused connection; a 5xx, a timeout or any other failure is **could not check**, never dead. Answers are kept for 15 minutes, so the app's next call for the rest of a folder does not ask an address twice.
-
-The app gives the files with their sources (`file.sources`), at most the command's `max` (100) a call: picked files in one call, a folder's files in batches, each call naming its `batch` (`run`, `index` of `count`), under one Queue line (the explorer profile's §5.2). The tool runs in a container and does not call `rl`. It streams its progress as ndjson lines, then answers:
-
-- by default (milestone M1), each batch the tag `dead link` on its files with a dead address (the batches are one step of undo in the app), and the last batch a toast with the counts of the whole run;
-- with `DEAD_LINKS_DIALOG=1` (M1b, once the app draws dialogs), the last batch a dialog listing the whole run's dead links (the first 100) with their pictures, with Tag them and Close; earlier batches answer nothing.
-
-The tool keeps a run's totals in memory by its `run` for an hour; restarted between two batches, its last toast counts only what it saw since. The manifest declares the tag `dead link` (kind `meta`) in `tags`, so the app makes it on first use, and says `declaresSourceHosts`: it contacts the sites named in the files' sources.
-
-### Build and run
-
-Go 1.27 for the tests; Docker for the image.
+## The layout
 
 ```
-cd dead-links
-go test ./...                               the tests; the schema checks need ../../smidja-extensions
-docker build -t smidja/dead-links:0.1.0 .   the image
-docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/dead-links:0.1.0
+extensions/<id>/      one extension, named by its id: extension.json, locales/, icon,
+                      its code, its runtime (Dockerfile), its tests, its README
+kit/                  Go module shared by the Go extensions: protocol (envelope, profile
+                      shapes, blocks), texts (locales, served manifest), serve (key,
+                      handshake, hooks, errors, the program's run), exttest (schema,
+                      calls as the app makes them, the files' checks)
+templates/go-docker/  a working extension in Go and Docker to copy: one hook and its tests
+tools/ext/            the commands below
+go.work               every Go module: kit, tools, the template, each extension
+Taskfile.yml          the entry point
+.golangci.yml         the lint rules of every module
 ```
 
-| Variable | Meaning |
-|---|---|
-| `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
-| `SMIDJA_PORT` | The port inside the container, default 8080 |
-| `DEAD_LINKS_DIALOG` | `1` answers with the dialog (M1b) instead of the tags and a toast |
-| `DEAD_LINKS_HOST` | The address to listen on, default `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
-| `SMIDJA_SCHEMA` | For the tests: the path of `explorer-1.json`, when `smidja-extensions` is not beside this repository |
+Each Go extension is its own module (`smidja.app/extensions/<id>`), so it carries only its own dependencies and is packed and versioned alone; it reaches `kit` through a `replace ../../kit` in its `go.mod`, which also works without the workspace (the Docker build), and `go.work` ties all modules together for an editor and for the tools. `kit` holds only what more than one extension uses now.
 
-The manifest's `run.image` is pinned by digest, as the schema requires; `extension.json` holds a placeholder digest until the image is built and pushed, when the release writes the real one.
+## Commands
 
-### Add it to smidja explorer
+From the root, with Go 1.27 (64-bit) and [Task](https://taskfile.dev); without Task, `go run ./tools/ext <command>` does the same.
 
-1. Build the image (above), and put its digest in `extension.json`'s `run.image`.
-2. In smidja explorer, Settings › Extensions › Add from folder, and pick `dead-links/`. The app shows what it asks for and the command it will start (`docker run --rm -p 127.0.0.1:{port}:8080 -e SMIDJA_KEY <image>`); grant the permissions.
-3. Right-click a folder › Extensions › Dead link checker › Check links. The Queue shows the progress.
+```
+task list                         the extensions: id, version, runtime, name
+task test   [-- <id>...]          go test ./... in every module, or those of the ids
+task vet    [-- <id>...]          gofmt -l and go vet ./...
+task lint   [-- <id>...]          golangci-lint run ./... (v2.15)
+task fmt    [-- <id>...]          golangci-lint fmt ./... (gofmt, goimports)
+task image  [-- <id>...]          docker build of each image (Docker's engine running)
+task check  [-- <id>...]          rl extension check on each folder: the manifest as the app checks it
+task check  -- -live [<id>...]    also builds each Go extension, starts it on 127.0.0.1 with a fresh
+                                  key and runs the conformance check against it, then stops it
+task check  -- -address http://127.0.0.1:8080 -key <key> <id>
+                                  the conformance check against a tool run by hand (e.g. in Docker)
+task pack   [-- [-key <file>] [<id>...]]
+                                  rl extension pack of each into dist/<id>-<version>.smidja-extension
+task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
+```
 
-For a tool run by hand instead, Add by address `http://127.0.0.1:8080` and copy the extension's key from its settings page into `SMIDJA_KEY`.
+`check` and `pack` run smidja explorer's own `rl`: `$RL`, else `rl` on `PATH`, else `../file-explorer/bin/rl` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it.
+
+### Signing
+
+A package is signed with the publisher's Ed25519 key (`smidja-extensions/docs/distribution.md` §3); the app trusts the key an extension was first installed with and refuses an update signed by another. The key never goes into this repository: keep it in the owner's profile, e.g. `%APPDATA%\smidja\keys\smidja.key`, made once by
+
+```
+rl extension keygen %APPDATA%\smidja\keys\smidja.key      writes the key and smidja.key.pub, prints the fingerprint
+```
+
+and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Without one the packages are not signed. `rl` never writes over a package there already; remove the old one from `dist/` first.
+
+## A new extension
+
+1. `task new -- <id>`: the template copied to `extensions/<id>/` with the id in its manifest, module, `cmd/` and Dockerfile, and the module added to `go.work`.
+2. Its manifest, locales, hooks, icon and README, as the template's README lists; the rules in [AGENTS.md](AGENTS.md).
+3. `task test -- <id>`, `task lint -- <id>`, `task check -- -live <id>` pass.
+4. A row in the table above.
+
+An extension in another runtime (Node, Python, an `exe`) is a folder under `extensions/` too, with its own tests; `list`, `check` and `pack` work on any folder, `test`, `vet` and `lint` on Go modules.
+
+## How smidja explorer loads them
+
+- **From a folder** (developer mode): Settings › Extensions › Add › From a folder, picking `extensions/<id>/`; the app reloads it when it changes.
+- **From a file**: the package `task pack` wrote, opened, dropped on the window or double-clicked; the app checks it, shows the review (permissions, the command it starts, the hosts it declares) and unpacks it into its data folder.
+- **By address**: a tool run by hand on loopback, with the key copied from the extension's settings page into `SMIDJA_KEY`.
+
+A Docker extension is started by the app as `docker run --rm -p 127.0.0.1:{port}:<port> -e SMIDJA_PORT -e SMIDJA_KEY <image>`, with the image pinned by digest; the app never builds or pulls an image itself.
 
 ## Licences
 
-MIT ([LICENSE](LICENSE)). The programs use only Go's standard library. The tests use [santhosh-tekuri/jsonschema](https://github.com/santhosh-tekuri/jsonschema) (Apache-2.0), [dlclark/regexp2](https://github.com/dlclark/regexp2) (MIT) and `golang.org/x/text` (BSD-3-Clause); none is in a built program or image.
+MIT ([LICENSE](LICENSE)). The programs use only Go's standard library. The tests use [santhosh-tekuri/jsonschema](https://github.com/santhosh-tekuri/jsonschema) (Apache-2.0), [dlclark/regexp2](https://github.com/dlclark/regexp2) (MIT) and `golang.org/x/text` (BSD-3-Clause), through `kit/exttest`; none is in a built program or image.

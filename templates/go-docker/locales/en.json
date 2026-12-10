@@ -1,0 +1,11 @@
+{
+  "name": "Go in Docker template",
+  "about": "The starting point of a new extension: counts the picked files.",
+  "command.count": "Count files",
+  "toast.count": "Files given: {files}.",
+  "error.key": "This call does not carry the app's key.",
+  "error.invalid": "The request was not understood: {why}.",
+  "error.command": "Unknown command: {command}.",
+  "error.hook": "This extension does not serve {hook}.",
+  "error.nofiles": "The app gave no files."
+}
