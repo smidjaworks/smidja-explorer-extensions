@@ -38,6 +38,9 @@ func addressesOf(f protocol.GivenFile) []string {
 		}
 		out = append(out, f.Sources.Origin)
 	}
+	if f.Origin != nil {
+		out = append(out, f.Origin.Referrer)
+	}
 	for _, s := range f.Sidecars {
 		out = append(out, s.PostURL)
 	}

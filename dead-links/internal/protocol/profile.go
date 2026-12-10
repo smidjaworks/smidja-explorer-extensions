@@ -8,8 +8,16 @@ type GivenFile struct {
 	Name     string    `json:"name,omitempty"`
 	Path     string    `json:"path,omitempty"`
 	Held     bool      `json:"held,omitempty"`
+	Origin   *Origin   `json:"origin,omitempty"`
 	Sources  *Sources  `json:"sources,omitempty"`
 	Sidecars []Sidecar `json:"sidecars,omitempty"`
+}
+
+// Origin is what Windows recorded when the file was downloaded: the host
+// it came from and the page it was saved from (the referrer).
+type Origin struct {
+	Host     string `json:"host,omitempty"`
+	Referrer string `json:"referrer,omitempty"`
 }
 
 // Sources is the public Sources shape: the address a file was saved from
