@@ -1,0 +1,22 @@
+{
+  "$schema": "https://smidja.app/schema/extensions/explorer-1.json",
+  "protocol": [1],
+  "app": "explorer",
+  "profile": [1],
+  "id": "dead-links",
+  "version": "0.1.0",
+  "name": "%name%",
+  "about": "%about%",
+  "icon": { "file": "icon.svg", "fallback": "link" },
+  "publisher": { "id": "smidja", "name": "smidja" },
+  "license": "MIT",
+  "permissions": ["file.facts", "file.sources", "tags.add", "ui.command"],
+  "hooks": ["files.command", "action"],
+  "commands": [
+    { "id": "check-links", "scope": "folder", "label": "%command.check-links%", "max": 100 },
+    { "id": "check-links-files", "scope": "files", "label": "%command.check-links%", "max": 100 }
+  ],
+  "concurrency": 1,
+  "checksKey": true,
+  "run": { "runtime": "docker", "image": "smidja/dead-links:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
+}

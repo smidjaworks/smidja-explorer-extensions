@@ -1,0 +1,161 @@
+package server
+
+import (
+	"strconv"
+	"strings"
+
+	"smidja.app/extensions/dead-links/internal/linkcheck"
+	"smidja.app/extensions/dead-links/internal/protocol"
+)
+
+// listMax is the most rows of the core list block.
+const listMax = 100
+
+// The dialog's view and its actions.
+const (
+	viewID       = "dead-links"
+	actionTag    = "tag-them"
+	actionClose  = "close"
+	statePrefix  = "refs:"
+	stateRefsSep = ","
+)
+
+// deadLink is one dead address of one file.
+type deadLink struct {
+	file   protocol.GivenFile
+	url    string
+	reason string
+}
+
+// outcome is what one call found.
+type outcome struct {
+	links, unknown int
+	dead           []deadLink
+	deadRefs       []int64
+}
+
+func outcomeOf(l links, results []linkcheck.Result) outcome {
+	o := outcome{links: len(results)}
+	seen := map[int64]bool{}
+	for _, r := range results {
+		switch r.Verdict {
+		case linkcheck.Unknown:
+			o.unknown++
+		case linkcheck.Dead:
+			for _, f := range l.files[r.URL] {
+				o.dead = append(o.dead, deadLink{file: f, url: r.URL, reason: r.Reason})
+				if !seen[f.Ref] {
+					seen[f.Ref] = true
+					o.deadRefs = append(o.deadRefs, f.Ref)
+				}
+			}
+		}
+	}
+	return o
+}
+
+func (s *server) commandReply(o outcome, lang string) protocol.CommandReply {
+	switch {
+	case o.links == 0:
+		return protocol.CommandReply{Toast: &protocol.Toast{Text: s.Texts.Get(lang, "toast.none")}}
+	case s.Dialog:
+		return protocol.CommandReply{View: s.dialog(o, lang)}
+	}
+	reply := protocol.CommandReply{Toast: &protocol.Toast{Text: s.summary(o, lang)}}
+	if len(o.deadRefs) > 0 {
+		reply.Tags = tagWrite(o.deadRefs)
+	}
+	return reply
+}
+
+func (s *server) summary(o outcome, lang string) string {
+	return protocol.Clip(s.Texts.Get(lang, "toast.summary",
+		"links", o.links, "dead", len(o.dead), "files", len(o.deadRefs), "unknown", o.unknown), 500)
+}
+
+func tagWrite(refs []int64) *protocol.TagWrite {
+	return &protocol.TagWrite{Add: []protocol.TagPair{{Refs: refs, Names: []string{DeadTag}}}}
+}
+
+// dialog is the view of the dead links (M1b), following the use case's
+// dead-links.view.json: the links, then Tag them and Close in the foot.
+func (s *server) dialog(o outcome, lang string) *protocol.View {
+	v := &protocol.View{ID: viewID, Title: s.Texts.Get(lang, "view.title", "dead", len(o.dead)), State: stateOf(o.deadRefs)}
+	if len(o.dead) == 0 {
+		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Text: s.Texts.Get(lang, "view.none")})
+	} else {
+		v.Blocks = append(v.Blocks, s.list(o.dead, lang))
+	}
+	if more := len(o.dead) - listMax; more > 0 {
+		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Muted: true, Text: s.Texts.Get(lang, "view.more", "more", more)})
+	}
+	if o.unknown > 0 {
+		v.Blocks = append(v.Blocks, protocol.NoticeBlock{Type: "notice", Tone: "info", Text: s.Texts.Get(lang, "view.unknown", "unknown", o.unknown)})
+	}
+	v.Blocks = append(v.Blocks, s.buttons(len(o.dead) > 0, lang))
+	return v
+}
+
+func (s *server) list(dead []deadLink, lang string) protocol.ListBlock {
+	b := protocol.ListBlock{Type: "list", ID: "links"}
+	for i, d := range dead[:min(len(dead), listMax)] {
+		b.Items = append(b.Items, protocol.ListItem{
+			ID:     "l" + strconv.Itoa(i),
+			Title:  protocol.Clip(d.url, 500),
+			Detail: protocol.Clip(d.file.Name, 500),
+			Ref:    d.file.Ref,
+			Status: &protocol.Status{Tone: "error", Text: protocol.Clip(s.Texts.Get(lang, "answer."+answerKey(d.reason)), 60)},
+		})
+	}
+	return b
+}
+
+func answerKey(reason string) string {
+	switch reason {
+	case linkcheck.ReasonGone:
+		return "410"
+	case linkcheck.ReasonNoHost:
+		return "dns"
+	case linkcheck.ReasonRefused:
+		return "refused"
+	}
+	return "404"
+}
+
+func (s *server) buttons(anyDead bool, lang string) protocol.ActionsBlock {
+	b := protocol.ActionsBlock{Type: "actions", Align: "end"}
+	if anyDead {
+		b.Items = append(b.Items, protocol.ActionItem{ID: actionTag, Label: protocol.Clip(s.Texts.Get(lang, "view.tag", "tag", DeadTag), 60), Variant: "primary"})
+	}
+	b.Items = append(b.Items, protocol.ActionItem{ID: actionClose, Label: s.Texts.Get(lang, "view.close")})
+	return b
+}
+
+// stateOf keeps the dead files' refs in the view's state, so Tag them
+// needs nothing kept in the tool.
+func stateOf(refs []int64) string {
+	parts := make([]string, len(refs))
+	for i, r := range refs {
+		parts[i] = strconv.FormatInt(r, 10)
+	}
+	return statePrefix + strings.Join(parts, stateRefsSep)
+}
+
+func refsOf(state string) ([]int64, bool) {
+	rest, ok := strings.CutPrefix(state, statePrefix)
+	if !ok {
+		return nil, false
+	}
+	var refs []int64
+	for p := range strings.SplitSeq(rest, stateRefsSep) {
+		if p == "" {
+			continue
+		}
+		r, err := strconv.ParseInt(p, 10, 64)
+		if err != nil {
+			return nil, false
+		}
+		refs = append(refs, r)
+	}
+	return refs, true
+}

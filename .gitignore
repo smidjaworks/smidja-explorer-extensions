@@ -1,0 +1,12 @@
+# Go
+/dead-links/dead-links
+*.exe
+*.test
+*.out
+coverage.*
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

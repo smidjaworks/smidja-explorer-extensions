@@ -1,0 +1,33 @@
+version: "2"
+
+linters:
+  enable:
+    - bodyclose
+    - errorlint
+    - funlen
+    - gocognit
+    - gocyclo
+    - misspell
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+  settings:
+    funlen:
+      lines: 60
+      statements: 40
+    gocyclo:
+      min-complexity: 15
+    gocognit:
+      min-complexity: 20
+    misspell:
+      locale: UK
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [funlen]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
