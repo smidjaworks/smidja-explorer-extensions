@@ -1,0 +1,39 @@
+# The static marketplace source on GitHub Pages: is it there, and is it
+# fresh? It is built and signed on the owner's computer (README,
+# Publishing): the tools that build it, smidja explorer's rl and the
+# marketplace's mkt, are not reachable from this repository's Actions, and
+# the signing key never leaves the owner's computer. This workflow only
+# reads what is published: it fails, and GitHub mails the owner, when the
+# catalogue is missing or less than half of its time is left (indexTtl is
+# 30 days in market/static.json), so the source is rebuilt well before a
+# product refuses it as expired. Run it by hand from the Actions tab, too.
+name: pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+
+permissions:
+  contents: read
+
+env:
+  CATALOG: https://smidjaworks.github.io/smidja-explorer-extensions/v1/products/explorer/catalog.json
+  MIN_DAYS_LEFT: "15"
+
+jobs:
+  fresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The catalogue is published and not near its expiry
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location "$CATALOG" --output catalog.json
+          curl --fail --silent --show-error --location "$CATALOG.sig" --output /dev/null
+          expires=$(jq -r .expires catalog.json)
+          left=$(( ($(date -d "$expires" +%s) - $(date +%s)) / 86400 ))
+          echo "The source expires $expires: $left days left."
+          if [ "$left" -lt "$MIN_DAYS_LEFT" ]; then
+            echo "::error::The static source expires in $left days. Rebuild it: task publish, task pages, git push origin gh-pages (README, Publishing)."
+            exit 1
+          fi

@@ -14,7 +14,7 @@ That copies this folder to `extensions/<id>/`, puts `<id>` wherever this folder 
 2. `locales/en.json` and `locales/cs.json`: the same keys in both; keep the `error.*` keys, which the kit's server answers with.
 3. `internal/hook/`: the hook points; `serve.Hook` is one call, `serve.Fail` an error in the protocol's shape.
 4. `icon.svg`: square, no script, no outside reference.
-5. A row in the root README's table, and this README rewritten for the extension: what it does, its variables, how to build and add it.
+5. A row in the root README's table, and this README rewritten for the extension with the same sections as `extensions/dead-links/README.md`: what it does (the opening), Build and run (with its variables), Add it to smidja explorer.
 
 ## Build and run
 
@@ -31,3 +31,11 @@ docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/go-docker-temp
 | `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
 | `SMIDJA_PORT` | The port, default 8080 |
 | `SMIDJA_HOST` | The address to listen on, default `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
+
+## Add it to smidja explorer
+
+1. Build the image (above), and put its digest in `extension.json`'s `run.image`; until then `task publish` leaves the extension out of the marketplace source.
+2. In smidja explorer, Settings › Extensions › Add from folder, and pick the extension's folder; or Add from a file, and pick the package `task pack -- <id>` wrote in `dist/`. Grant the permissions it shows.
+3. Pick some files, right-click them › Extensions › the extension's name › Count files.
+
+For a tool run by hand instead, Add by address `http://127.0.0.1:8080` and copy the extension's key from its settings page into `SMIDJA_KEY`.

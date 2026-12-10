@@ -1,0 +1,6 @@
+{
+  "products": [{ "id": "explorer", "name": "smidja explorer", "kinds": ["extension"] }],
+  "indexTtl": "720h",
+  "publishers": [{ "id": "smidja", "name": "smidja", "keys": [] }],
+  "revoked": { "versions": [], "keys": [] }
+}
