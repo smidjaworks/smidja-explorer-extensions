@@ -116,11 +116,21 @@ func (r repo) pack(rl string, e extension, key string) error {
 	if err := os.MkdirAll(dist, 0o755); err != nil {
 		return err
 	}
-	out := filepath.Join(dist, e.ID+"-"+e.Manifest.Version+".smidja-extension")
-	args := []string{"extension", "pack", e.Dir, "--out", out}
+	fmt.Printf("== pack: %s\n", e.ID)
+	return command(r.root, rl, packArgs(e, dist, key)...)
+}
+
+// packArgs are rl's arguments packing e into dir as
+// <id>-<version>.smidja-extension, signed when key is a key file.
+func packArgs(e extension, dir, key string) []string {
+	args := []string{"extension", "pack", e.Dir, "--out", filepath.Join(dir, e.packageName())}
 	if key != "" {
 		args = append(args, "--key", key)
 	}
-	fmt.Printf("== pack: %s\n", e.ID)
-	return command(r.root, rl, args...)
+	return args
+}
+
+// packageName is the file name of e's package.
+func (e extension) packageName() string {
+	return e.ID + "-" + e.Manifest.Version + ".smidja-extension"
 }

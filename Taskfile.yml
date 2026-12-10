@@ -31,6 +31,12 @@ tasks:
   pack:
     desc: rl extension pack of each into dist/; -- -key <file>, or SMIDJA_SIGNING_KEY, signs them
     cmds: ["go run ./tools/ext pack {{.CLI_ARGS}}"]
+  publish:
+    desc: Every extension packed and signed, then the static marketplace source in dist/site, read back; -- -key <file>, or SMIDJA_SIGNING_KEY
+    cmds: ["go run ./tools/ext publish {{.CLI_ARGS}}"]
+  pages:
+    desc: dist/site committed as the local branch gh-pages, for git push origin gh-pages
+    cmds: ["go run ./tools/ext pages {{.CLI_ARGS}}"]
   new:
     desc: A new extension from templates/go-docker, -- <id>
     cmds: ["go run ./tools/ext new {{.CLI_ARGS}}"]

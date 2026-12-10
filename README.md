@@ -19,6 +19,9 @@ kit/                  Go module shared by the Go extensions: protocol (envelope,
                       calls as the app makes them, the files' checks)
 templates/go-docker/  a working extension in Go and Docker to copy: one hook and its tests
 tools/ext/            the commands below
+market/               the static marketplace source's configuration (static.json) and the
+                      publisher's public key (publisher.pub): Publishing, below
+.github/workflows/    pages.yml, a weekly check that the published source is there and fresh
 go.work               every Go module: kit, tools, the template, each extension
 Taskfile.yml          the entry point
 .golangci.yml         the lint rules of every module
@@ -44,10 +47,13 @@ task check  -- -address http://127.0.0.1:8080 -key <key> <id>
                                   the conformance check against a tool run by hand (e.g. in Docker)
 task pack   [-- [-key <file>] [<id>...]]
                                   rl extension pack of each into dist/<id>-<version>.smidja-extension
+task publish [-- -key <file>]     every extension packed and signed, then the static marketplace
+                                  source in dist/site, read back as the app reads it (Publishing)
+task pages                        dist/site committed as the local branch gh-pages (never pushed)
 task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
 ```
 
-`check` and `pack` run smidja explorer's own `rl`: `$RL`, else `rl` on `PATH`, else `../file-explorer/bin/rl` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it.
+`check`, `pack` and `publish` run smidja explorer's own `rl`: `$RL`, else `rl` on `PATH`, else `../file-explorer/bin/rl` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it. `publish` also runs the marketplace's `mkt`: `$MKT`, else `mkt` on `PATH`, else `go run ./cmd/mkt` in `../smidja-marketplace`.
 
 ### Signing
 
@@ -57,7 +63,7 @@ A package is signed with the publisher's Ed25519 key (`smidja-extensions/docs/di
 rl extension keygen %APPDATA%\smidja\keys\smidja.key      writes the key and smidja.key.pub, prints the fingerprint
 ```
 
-and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Without one the packages are not signed. `rl` never writes over a package there already; remove the old one from `dist/` first.
+and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Without one the packages are not signed. `rl` never writes over a package there already; remove the old one from `dist/` first. The same key signs the marketplace source (Publishing).
 
 ## A new extension
 
@@ -65,13 +71,55 @@ and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Witho
 2. Its manifest, locales, hooks, icon and README, as the template's README lists; the rules in [AGENTS.md](AGENTS.md).
 3. `task test -- <id>`, `task lint -- <id>`, `task check -- -live <id>` pass.
 4. A row in the table above.
+5. Once its image is pushed and `run.image` pinned to its digest, the next `task publish` lists it in the marketplace source; until then `publish` leaves it out and says so.
 
-An extension in another runtime (Node, Python, an `exe`) is a folder under `extensions/` too, with its own tests; `list`, `check` and `pack` work on any folder, `test`, `vet` and `lint` on Go modules.
+An extension in another runtime (Node, Python, an `exe`) is a folder under `extensions/` too, with its own tests; `list`, `check`, `pack` and `publish` work on any folder, `test`, `vet` and `lint` on Go modules.
+
+## Publishing
+
+The extensions are published as a **static marketplace source**: the smidja marketplace's read routes written out as plain files, signed, served by GitHub Pages and read by smidja explorer with the same client and checks as the marketplace, capped at the level Signed (the marketplace's `docs/decisions/0007-static-sources.md`, `docs/formats.md` §5).
+
+**Once: the key.** One Ed25519 key signs the packages and the source's documents (the publisher's key; decision 0007 lets one key be both). Make it outside the repository and put its public part here:
+
+```
+rl extension keygen %APPDATA%\smidja\keys\smidja.key      also writes smidja.key.pub, prints the fingerprint
+copy %APPDATA%\smidja\keys\smidja.key.pub market\publisher.pub
+```
+
+and commit `market/publisher.pub`. Keep `smidja.key` backed up somewhere safe and never in a repository: the app refuses an update signed by another key, and a product pins this key for the source. `market/static.json` names the product (`explorer`), the publisher (`smidja`, whose keys `publish` fills in from `publisher.pub`), what is revoked (`revoked.versions`, `revoked.keys`, each with a `reason` and an `at` time) and `indexTtl`, how long a build stays valid: 30 days.
+
+**Each time:**
+
+```
+task publish -- -key %APPDATA%\smidja\keys\smidja.key       or set SMIDJA_SIGNING_KEY to the file
+task pages
+git push origin gh-pages
+```
+
+`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `mkt static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
+
+```
+dist/site/.nojekyll
+dist/site/v1/key, v1/kinds                                the source's key, the kinds
+dist/site/v1/products/explorer/catalog.json, .sig         the catalogue
+dist/site/v1/products/explorer/kinds/extension/index.json, .sig
+dist/site/v1/packages/<2 hex>/<sha256>.smidja-extension   every package
+dist/site/v1/icons/…, v1/items/extension/<name>
+```
+
+**The address.** The app's source is `https://smidjaworks.github.io/smidja-explorer-extensions/`, with the publisher's public key (`publisher.pub`) pinned. The documents' URLs are host-relative (`/smidja-explorer-extensions/v1/…`), which the app resolves against the document's own address; another path is `task publish -- -base /<path>`.
+
+**GitHub, once.** Settings › Pages › Build and deployment: Source "Deploy from a branch", branch `gh-pages`, folder `/ (root)`, after the first `git push origin gh-pages`.
+
+**The expiry.** Every document expires `indexTtl` (30 days) after its build, and the app then refuses the source, as it should one whose publisher stopped. Rebuild and push at least every two weeks, before half of it is gone; a release or a revocation is published the same way at once. The workflow `.github/workflows/pages.yml` reads the published catalogue every Monday and fails, which GitHub mails, when it is missing or has less than 15 days left.
+
+**Why it is built here, not in Actions.** Building needs smidja explorer's `rl` and the marketplace's `mkt`, from repositories this one's Actions cannot reach, and the signing key; so the source is built and signed on the owner's computer and the workflow only checks it. Should building move into Actions once both are reachable, the key would go into a repository secret `SMIDJA_SIGNING_KEY` (Settings › Secrets and variables › Actions › New repository secret, the key file's one line as the value), written by the job to a file in the runner's temporary folder and given to `publish` as `-key`; it is never written into the repository.
 
 ## How smidja explorer loads them
 
 - **From a folder** (developer mode): Settings › Extensions › Add › From a folder, picking `extensions/<id>/`; the app reloads it when it changes.
 - **From a file**: the package `task pack` wrote, opened, dropped on the window or double-clicked; the app checks it, shows the review (permissions, the command it starts, the hosts it declares) and unpacks it into its data folder.
+- **From the marketplace**: the static source this repository publishes (Publishing, above), read as the smidja marketplace is read, with this publisher's key pinned.
 - **By address**: a tool run by hand on loopback, with the key copied from the extension's settings page into `SMIDJA_KEY`.
 
 A Docker extension is started by the app as `docker run --rm -p 127.0.0.1:{port}:<port> -e SMIDJA_PORT -e SMIDJA_KEY <image>`, with the image pinned by digest; the app never builds or pulls an image itself.

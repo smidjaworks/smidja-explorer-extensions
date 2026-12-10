@@ -2,13 +2,17 @@
 // run from the root (go run ./tools/ext, or the Taskfile's tasks): list
 // them, test, vet, lint and format every Go module, build each Docker image, run
 // smidja explorer's conformance check (rl extension check) against each,
-// pack and sign each (rl extension pack), and make a new one from the
-// template.
+// pack and sign each (rl extension pack), publish them all as a static
+// marketplace source (mkt static) and commit that to the gh-pages branch,
+// and make a new one from the template.
 //
 // main.go is the commands; repo.go the repository's extensions and
 // modules; gotools.go go test, go vet and golangci-lint; rl.go the check
 // and the package; live.go a Go extension started here for the check;
-// image.go docker build; newext.go a new extension from the template.
+// image.go docker build; publish.go the static source's steps, market.go
+// market/'s files and the keys, verify.go the source read back and its
+// files' sizes, pages.go the gh-pages branch; newext.go a new extension
+// from the template.
 package main
 
 import (
@@ -33,9 +37,17 @@ const usage = `ext <command> [flags] [id...]
                              checks one tool run by hand
   pack [-key FILE] [id...]   rl extension pack into dist/, signed with FILE or
                              SMIDJA_SIGNING_KEY (a key file outside the repository)
+  publish [-key FILE] [-base PATH]
+                             every extension packed and signed into dist/packages,
+                             then the static marketplace source into dist/site
+                             (mkt static, market/static.json, market/publisher.pub),
+                             read back from loopback with mkt catalog -static;
+                             PATH is where it is served, default /smidja-explorer-extensions
+  pages                      dist/site committed as the local branch gh-pages (never pushed)
   new <id>                   extensions/<id> from templates/go-docker
 
-rl is $RL, else rl on PATH, else ../file-explorer/bin/rl beside this repository.`
+rl is $RL, else rl on PATH, else ../file-explorer/bin/rl beside this repository.
+mkt is $MKT, else mkt on PATH, else go run ./cmd/mkt in ../smidja-marketplace.`
 
 // errFailed is a command that ran and found something wrong, said already.
 var errFailed = errors.New("failed")
@@ -70,6 +82,10 @@ func run(args []string) error {
 		return r.checkCommand(rest)
 	case "pack":
 		return r.packCommand(rest)
+	case "publish":
+		return r.publishCommand(rest)
+	case "pages":
+		return r.pagesCommand(rest)
 	case "new":
 		return r.newCommand(rest)
 	}

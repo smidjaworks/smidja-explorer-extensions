@@ -1,0 +1,162 @@
+package main
+
+import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// fakeTools stands for rl and mkt: it records each call and does what the
+// real one leaves behind, so publish's steps run without a key of the
+// owner's, the other repositories or the network.
+type fakeTools struct {
+	t     *testing.T
+	pub   string
+	calls []string
+}
+
+func (f *fakeTools) run(_, name string, args ...string) error {
+	f.calls = append(f.calls, name+" "+args[0])
+	switch {
+	case name == "rl":
+		return os.WriteFile(flagValue(args, "--out"), []byte("package"), 0o644)
+	case args[0] == "static":
+		return f.static(args)
+	case args[0] == "catalog":
+		return f.catalog(args)
+	}
+	return fmt.Errorf("unexpected %s %v", name, args)
+}
+
+// static checks what publish gives mkt static and writes a site.
+func (f *fakeTools) static(args []string) error {
+	var config struct {
+		Publishers []struct{ Keys []string }
+	}
+	raw, _ := os.ReadFile(flagValue(args, "-config"))
+	if err := json.Unmarshal(raw, &config); err != nil || !slices.Equal(config.Publishers[0].Keys, []string{f.pub}) {
+		f.t.Errorf("the configuration's publisher: %s, %v", raw, err)
+	}
+	var key struct{ Public, Seed string }
+	raw, _ = os.ReadFile(flagValue(args, "-key"))
+	if err := json.Unmarshal(raw, &key); err != nil || key.Public != f.pub || key.Seed == "" {
+		f.t.Errorf("the source key as mkt reads it: %v", err)
+	}
+	if flagValue(args, "-base") != defaultBase {
+		f.t.Errorf("-base %q", flagValue(args, "-base"))
+	}
+	catalog := filepath.Join(flagValue(args, "-out"), "v1", "products", product, "catalog.json")
+	if err := os.MkdirAll(filepath.Dir(catalog), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(catalog, []byte(`{"format":1}`), 0o644)
+}
+
+// catalog reads the catalogue as mkt catalog does, from the server publish
+// started.
+func (f *fakeTools) catalog(args []string) error {
+	if flagValue(args, "-key") != f.pub || !slices.Contains(args, "-static") {
+		f.t.Errorf("catalog %v", args)
+	}
+	res, err := http.Get(flagValue(args, "-server") + "/v1/products/" + product + "/catalog.json")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = res.Body.Close() }()
+	body, _ := io.ReadAll(res.Body)
+	if res.StatusCode != http.StatusOK || string(body) != `{"format":1}` {
+		return fmt.Errorf("the served catalogue: %s %q", res.Status, body)
+	}
+	return nil
+}
+
+func flagValue(args []string, name string) string {
+	if i := slices.Index(args, name); i >= 0 && i+1 < len(args) {
+		return args[i+1]
+	}
+	return ""
+}
+
+// fixture is a repository with two extensions, one whose image is not
+// pushed, the market files, and a key outside it.
+func fixture(t *testing.T) (publishing, *fakeTools) {
+	t.Helper()
+	root := t.TempDir()
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	pubText := base64.StdEncoding.EncodeToString(pub)
+	manifest := `{"id": %q, "version": "0.1.0", "run": {"runtime": "docker", "image": "smidja/%s:0.1.0@sha256:%s"}}`
+	write(t, filepath.Join(root, "extensions", "ready", "extension.json"), fmt.Sprintf(manifest, "ready", "ready", strings.Repeat("a", 64)))
+	write(t, filepath.Join(root, "extensions", "draft", "extension.json"), fmt.Sprintf(manifest, "draft", "draft", strings.Repeat("0", 64)))
+	write(t, filepath.Join(root, "market", "static.json"), `{"products": [], "publishers": [{"id": "smidja", "name": "smidja", "keys": []}]}`)
+	write(t, filepath.Join(root, "market", "publisher.pub"), "# the publisher's key\n"+pubText+"\n")
+	key := filepath.Join(t.TempDir(), "smidja.key")
+	write(t, key, base64.StdEncoding.EncodeToString(priv.Seed())+"\n")
+	f := &fakeTools{t: t, pub: pubText}
+	return publishing{r: repo{root: root}, run: f.run, rl: tool{argv: []string{"rl"}},
+		mkt: tool{argv: []string{"mkt"}}, key: key, base: defaultBase}, f
+}
+
+func TestPublish(t *testing.T) {
+	p, f := fixture(t)
+	if err := p.publish(); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"rl extension", "mkt static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+		t.Errorf("calls %q, want %q", f.calls, want)
+	}
+	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "packages", "ready-0.1.0.smidja-extension")); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestPublishRefuses(t *testing.T) {
+	for name, spoil := range map[string]func(p *publishing){
+		"no key":          func(p *publishing) { p.key = "" },
+		"placeholder pub": func(p *publishing) { write(t, p.pubFile(), "# none yet\n") },
+		"another key": func(p *publishing) {
+			other, _, _ := ed25519.GenerateKey(rand.Reader)
+			write(t, p.pubFile(), base64.StdEncoding.EncodeToString(other)+"\n")
+		},
+		"a full URL": func(p *publishing) { p.base = "https://example.com/x" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			p, f := fixture(t)
+			spoil(&p)
+			if err := p.publish(); err == nil || len(f.calls) > 0 {
+				t.Errorf("published: %v, calls %q", err, f.calls)
+			}
+		})
+	}
+}
+
+func (p publishing) pubFile() string { return filepath.Join(p.r.root, "market", "publisher.pub") }
+
+func TestCheckSizes(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "v1", "small"), "12345")
+	if err := checkSizes(dir, 5); err != nil {
+		t.Error(err)
+	}
+	write(t, filepath.Join(dir, "v1", "large"), "123456")
+	if err := checkSizes(dir, 5); err == nil || !strings.Contains(err.Error(), "large") {
+		t.Errorf("a file over the cap: %v", err)
+	}
+}
+
+func TestRemoveInDist(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{root, filepath.Join(root, "dist"), filepath.Join(root, "market"), filepath.Join(root, "dist", "..", "x")} {
+		if err := removeInDist(root, dir); err == nil {
+			t.Errorf("%s removed", dir)
+		}
+	}
+}
