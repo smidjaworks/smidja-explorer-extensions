@@ -78,3 +78,40 @@ func TestTagThem(t *testing.T) {
 		t.Errorf("Close answered %+v", closed)
 	}
 }
+
+// The dialog comes with the last batch alone and lists the whole run's
+// dead links; Tag them may name the run when its refs do not fit the state.
+func TestDialogAfterBatches(t *testing.T) {
+	f := newFixture(t, true)
+	var a protocol.CommandReply
+	_, lines := f.post("files.command", "en", batchOf(1, 2, f.file(1, "/gone"), f.file(2, "/alive")))
+	f.reply(lines, "filesCommandReply", &a)
+	if a.View != nil || a.Tags != nil || a.Toast != nil {
+		t.Errorf("first batch answered %+v, want nothing", a)
+	}
+	var b protocol.CommandReply
+	_, lines = f.post("files.command", "en", batchOf(2, 2, f.file(3, "/missing")))
+	f.reply(lines, "filesCommandReply", &b)
+	if b.View == nil || b.View.State != "refs:1,3" || b.View.Title != "Dead links: 2" {
+		t.Fatalf("last batch's view %+v, want both batches' dead links", b.View)
+	}
+	_, lines = f.post("action", "en", protocol.Action{Place: "dialog", View: viewID, Action: actionTag, State: stateRun + testRun})
+	var ok protocol.ActionReply
+	f.reply(lines, "actionReply", &ok)
+	if ok.Tags == nil || !slices.Equal(ok.Tags.Add[0].Refs, []int64{1, 3}) {
+		t.Errorf("Tag them by the run tagged %+v, want 1 and 3", ok.Tags)
+	}
+}
+
+func TestStateNamesTheRunWhenTooLong(t *testing.T) {
+	refs := make([]int64, 2000)
+	for i := range refs {
+		refs[i] = int64(100000 + i)
+	}
+	if got := stateOf(refs, testRun); got != stateRun+testRun {
+		t.Errorf("state %.40q..., want the run", got)
+	}
+	if got := stateOf(refs[:3], testRun); got != "refs:100000,100001,100002" {
+		t.Errorf("state %q, want the refs", got)
+	}
+}

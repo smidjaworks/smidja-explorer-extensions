@@ -85,7 +85,7 @@ func TestUnknownHookAndBadRequests(t *testing.T) {
 		code       string
 	}{
 		{"an unknown hook point", "source.find", map[string]any{"file": map[string]any{"ref": 1, "kind": "image"}, "reason": "asked"}, protocol.CodeUnsupported},
-		{"data missing its fields", "files.command", map[string]any{"command": "check-links", "scope": "folder"}, protocol.CodeInvalid},
+		{"data missing its files", "files.command", map[string]any{"command": "check-links-files", "scope": "files"}, protocol.CodeInvalid},
 		{"an unknown command", "files.command", map[string]any{"command": "nope", "scope": "files", "files": []any{}}, protocol.CodeInvalid},
 		{"an unknown action", "action", map[string]any{"place": "dialog", "view": viewID, "action": "nope"}, protocol.CodeNotFound},
 		{"Tag them without the state", "action", map[string]any{"place": "dialog", "view": viewID, "action": actionTag}, protocol.CodeInvalid},

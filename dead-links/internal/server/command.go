@@ -25,14 +25,24 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, req protocol.Re
 		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.command", "command", data.Command))
 		return
 	case data.Files == nil:
-		// A folder's files come from the app: a container cannot run rl.
+		// A folder's files come from the app, in batches: a container
+		// cannot run rl.
 		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.nofiles"))
 		return
 	}
 	l := collect(data.Files)
 	stream := protocol.NewStream(w)
 	results := s.check(r.Context(), stream, l.addresses, lang)
-	stream.Line(protocol.OK(s.commandReply(outcomeOf(l, results), lang)))
+	batch := outcomeOf(l, results)
+	total, last := s.runs.add(data.Batch, batch)
+	stream.Line(protocol.OK(s.commandReply(batch, total, last, runOf(data.Batch), lang)))
+}
+
+func runOf(b *protocol.Batch) string {
+	if b == nil {
+		return ""
+	}
+	return b.Run
 }
 
 // check checks the addresses, streaming a progress line at the start, at

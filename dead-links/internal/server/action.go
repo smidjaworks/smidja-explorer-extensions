@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"strings"
 
 	"smidja.app/extensions/dead-links/internal/protocol"
 )
@@ -32,7 +33,7 @@ func (s *server) action(w http.ResponseWriter, req protocol.Request, lang string
 // tagThem tags the dead links' files kept in the view's state, of those
 // the dialog was given, and closes the dialog.
 func (s *server) tagThem(w http.ResponseWriter, data protocol.Action, lang string) {
-	refs, ok := refsOf(data.State)
+	refs, ok := s.stateRefs(data.State)
 	if !ok {
 		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.invalid", "why", errors.New("the view's state is not this tool's")))
 		return
@@ -45,4 +46,13 @@ func (s *server) tagThem(w http.ResponseWriter, data protocol.Action, lang strin
 		reply.Tags = tagWrite(refs)
 	}
 	protocol.WriteJSON(w, http.StatusOK, protocol.OK(reply))
+}
+
+// stateRefs answers the dead files a dialog's state names: its refs, or
+// those of the run it names.
+func (s *server) stateRefs(state string) ([]int64, bool) {
+	if run, ok := strings.CutPrefix(state, stateRun); ok {
+		return s.runs.refs(run)
+	}
+	return refsOf(state)
 }

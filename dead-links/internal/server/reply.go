@@ -18,6 +18,10 @@ const (
 	actionClose  = "close"
 	statePrefix  = "refs:"
 	stateRefsSep = ","
+	stateRun     = "run:"
+	// stateMax is the most a view's state holds; past it the state names
+	// the run and the refs stay in the tool.
+	stateMax = 8192
 )
 
 // deadLink is one dead address of one file.
@@ -27,11 +31,12 @@ type deadLink struct {
 	reason string
 }
 
-// outcome is what one call found.
+// outcome is what one call, or a whole run, found: dead holds at most
+// listMax of the deadCount dead links.
 type outcome struct {
-	links, unknown int
-	dead           []deadLink
-	deadRefs       []int64
+	links, unknown, deadCount int
+	dead                      []deadLink
+	deadRefs                  []int64
 }
 
 func outcomeOf(l links, results []linkcheck.Result) outcome {
@@ -43,7 +48,10 @@ func outcomeOf(l links, results []linkcheck.Result) outcome {
 			o.unknown++
 		case linkcheck.Dead:
 			for _, f := range l.files[r.URL] {
-				o.dead = append(o.dead, deadLink{file: f, url: r.URL, reason: r.Reason})
+				o.deadCount++
+				if len(o.dead) < listMax {
+					o.dead = append(o.dead, deadLink{file: f, url: r.URL, reason: r.Reason})
+				}
 				if !seen[f.Ref] {
 					seen[f.Ref] = true
 					o.deadRefs = append(o.deadRefs, f.Ref)
@@ -54,23 +62,31 @@ func outcomeOf(l links, results []linkcheck.Result) outcome {
 	return o
 }
 
-func (s *server) commandReply(o outcome, lang string) protocol.CommandReply {
-	switch {
-	case o.links == 0:
-		return protocol.CommandReply{Toast: &protocol.Toast{Text: s.Texts.Get(lang, "toast.none")}}
-	case s.Dialog:
-		return protocol.CommandReply{View: s.dialog(o, lang)}
+// commandReply answers one call of a run. M1 tags the call's own dead
+// files at every batch, and the toast, of the whole run, comes with the
+// last; the dialog (M1b) comes with the last batch alone, as the app takes
+// a toast or a view only from it.
+func (s *server) commandReply(batch, total outcome, last bool, run, lang string) protocol.CommandReply {
+	var reply protocol.CommandReply
+	if !s.Dialog && len(batch.deadRefs) > 0 {
+		reply.Tags = tagWrite(batch.deadRefs)
 	}
-	reply := protocol.CommandReply{Toast: &protocol.Toast{Text: s.summary(o, lang)}}
-	if len(o.deadRefs) > 0 {
-		reply.Tags = tagWrite(o.deadRefs)
+	switch {
+	case !last:
+		// An earlier batch of a run: its tags alone.
+	case total.links == 0:
+		reply.Toast = &protocol.Toast{Text: s.Texts.Get(lang, "toast.none")}
+	case s.Dialog:
+		reply.View = s.dialog(total, run, lang)
+	default:
+		reply.Toast = &protocol.Toast{Text: s.summary(total, lang)}
 	}
 	return reply
 }
 
 func (s *server) summary(o outcome, lang string) string {
 	return protocol.Clip(s.Texts.Get(lang, "toast.summary",
-		"links", o.links, "dead", len(o.dead), "files", len(o.deadRefs), "unknown", o.unknown), 500)
+		"links", o.links, "dead", o.deadCount, "files", len(o.deadRefs), "unknown", o.unknown), 500)
 }
 
 func tagWrite(refs []int64) *protocol.TagWrite {
@@ -79,14 +95,14 @@ func tagWrite(refs []int64) *protocol.TagWrite {
 
 // dialog is the view of the dead links (M1b), following the use case's
 // dead-links.view.json: the links, then Tag them and Close in the foot.
-func (s *server) dialog(o outcome, lang string) *protocol.View {
-	v := &protocol.View{ID: viewID, Title: s.Texts.Get(lang, "view.title", "dead", len(o.dead)), State: stateOf(o.deadRefs)}
+func (s *server) dialog(o outcome, run, lang string) *protocol.View {
+	v := &protocol.View{ID: viewID, Title: s.Texts.Get(lang, "view.title", "dead", o.deadCount), State: stateOf(o.deadRefs, run)}
 	if len(o.dead) == 0 {
 		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Text: s.Texts.Get(lang, "view.none")})
 	} else {
 		v.Blocks = append(v.Blocks, s.list(o.dead, lang))
 	}
-	if more := len(o.dead) - listMax; more > 0 {
+	if more := o.deadCount - len(o.dead); more > 0 {
 		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Muted: true, Text: s.Texts.Get(lang, "view.more", "more", more)})
 	}
 	if o.unknown > 0 {
@@ -132,13 +148,18 @@ func (s *server) buttons(anyDead bool, lang string) protocol.ActionsBlock {
 }
 
 // stateOf keeps the dead files' refs in the view's state, so Tag them
-// needs nothing kept in the tool.
-func stateOf(refs []int64) string {
+// needs nothing kept in the tool; when they do not fit, and the call was
+// a batch of a run, the state names the run, whose refs the tool keeps.
+func stateOf(refs []int64, run string) string {
 	parts := make([]string, len(refs))
 	for i, r := range refs {
 		parts[i] = strconv.FormatInt(r, 10)
 	}
-	return statePrefix + strings.Join(parts, stateRefsSep)
+	state := statePrefix + strings.Join(parts, stateRefsSep)
+	if len(state) > stateMax && run != "" {
+		return stateRun + run
+	}
+	return state
 }
 
 func refsOf(state string) ([]int64, bool) {

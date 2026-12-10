@@ -32,12 +32,34 @@ type Sidecar struct {
 	PostURL string `json:"postURL,omitempty"`
 }
 
-// FilesCommand is files.command's request data.
+// FilesCommand is files.command's request data. For scope folder the app
+// gives the folder's files in batches, one call each.
 type FilesCommand struct {
 	Command string      `json:"command"`
 	Scope   string      `json:"scope"`
 	Files   []GivenFile `json:"files"`
+	Folder  *Folder     `json:"folder,omitempty"`
+	Batch   *Batch      `json:"batch,omitempty"`
 }
+
+// Folder is the folder a folder command runs on.
+type Folder struct {
+	Path  string `json:"path"`
+	Name  string `json:"name"`
+	Files int    `json:"files,omitempty"`
+}
+
+// Batch says which part of a folder's files a call gives: Index from 1 to
+// Count, Run the same for every batch of one run of the command.
+type Batch struct {
+	Run   string `json:"run"`
+	Index int    `json:"index"`
+	Count int    `json:"count"`
+}
+
+// Last is whether this is a run's last batch; a call with no batch is a
+// whole run.
+func (b *Batch) Last() bool { return b == nil || b.Index >= b.Count }
 
 // Action is the core action's request data.
 type Action struct {

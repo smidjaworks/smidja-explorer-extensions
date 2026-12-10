@@ -11,6 +11,8 @@
   "publisher": { "id": "smidja", "name": "smidja" },
   "license": "MIT",
   "permissions": ["file.facts", "file.sources", "tags.add", "ui.command"],
+  "declaresSourceHosts": true,
+  "tags": [{ "name": "dead link", "kind": "meta" }],
   "hooks": ["files.command", "action"],
   "commands": [
     { "id": "check-links", "scope": "folder", "label": "%command.check-links%", "max": 100 },

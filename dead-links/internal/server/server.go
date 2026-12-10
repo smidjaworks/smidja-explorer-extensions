@@ -4,8 +4,9 @@
 // each refused without the app's key.
 //
 // server.go is the routes, the key and the envelope; command.go
-// files.command; links.go the addresses of the given files; reply.go the
-// replies (tags and a toast, or the dialog); action.go the dialog's actions.
+// files.command; links.go the addresses of the given files; runs.go a
+// folder run's totals across its batches; reply.go the replies (tags and a
+// toast, or the dialog); action.go the dialog's actions.
 package server
 
 import (
@@ -42,7 +43,10 @@ type Config struct {
 	Deadline time.Duration
 }
 
-type server struct{ Config }
+type server struct {
+	Config
+	runs *runs
+}
 
 // New makes the handler.
 func New(cfg Config) http.Handler {
@@ -52,7 +56,7 @@ func New(cfg Config) http.Handler {
 	if cfg.Deadline <= 0 {
 		cfg.Deadline = 9 * time.Minute
 	}
-	s := &server{cfg}
+	s := &server{Config: cfg, runs: newRuns()}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /extension", s.manifest)
 	mux.HandleFunc("POST /hooks/{hook}", s.hook)
