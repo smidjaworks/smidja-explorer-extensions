@@ -15,7 +15,7 @@ import (
 	"testing"
 )
 
-// fakeTools stands for rl and mkt: it records each call and does what the
+// fakeTools stands for rl, mkt and marketplace: it records each call and does what the
 // real one leaves behind, so publish's steps run without a key of the
 // owner's, the other repositories or the network.
 type fakeTools struct {
@@ -37,7 +37,7 @@ func (f *fakeTools) run(_, name string, args ...string) error {
 	return fmt.Errorf("unexpected %s %v", name, args)
 }
 
-// static checks what publish gives mkt static and writes a site.
+// static checks what publish gives marketplace static and writes a site.
 func (f *fakeTools) static(args []string) error {
 	var config struct {
 		Publishers []struct{ Keys []string }
@@ -102,7 +102,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	write(t, key, base64.StdEncoding.EncodeToString(priv.Seed())+"\n")
 	f := &fakeTools{t: t, pub: pubText}
 	return publishing{r: repo{root: root}, run: f.run, rl: tool{argv: []string{"rl"}},
-		mkt: tool{argv: []string{"mkt"}}, key: key, base: defaultBase}, f
+		mkt: tool{argv: []string{"mkt"}}, market: tool{argv: []string{"marketplace"}}, key: key, base: defaultBase}, f
 }
 
 func TestPublish(t *testing.T) {
@@ -110,7 +110,7 @@ func TestPublish(t *testing.T) {
 	if err := p.publish(); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"rl extension", "mkt static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+	if want := []string{"rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
 		t.Errorf("calls %q, want %q", f.calls, want)
 	}
 	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "packages", "ready-0.1.0.smidja-extension")); err != nil {

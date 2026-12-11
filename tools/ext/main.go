@@ -3,7 +3,7 @@
 // them, test, vet, lint and format every Go module, build each Docker image, run
 // smidja explorer's conformance check (rl extension check) against each,
 // pack and sign each (rl extension pack), publish them all as a static
-// marketplace source (mkt static) and commit that to the gh-pages branch,
+// marketplace source (marketplace static) and commit that to the gh-pages branch,
 // and make a new one from the template.
 //
 // main.go is the commands; repo.go the repository's extensions and
@@ -40,14 +40,16 @@ const usage = `ext <command> [flags] [id...]
   publish [-key FILE] [-base PATH]
                              every extension packed and signed into dist/packages,
                              then the static marketplace source into dist/site
-                             (mkt static, market/static.json, market/publisher.pub),
+                             (marketplace static, market/static.json, market/publisher.pub),
                              read back from loopback with mkt catalog -static;
                              PATH is where it is served, default /smidja-explorer-extensions
   pages                      dist/site committed as the local branch gh-pages (never pushed)
   new <id>                   extensions/<id> from templates/go-docker
 
 rl is $RL, else rl on PATH, else ../file-explorer/bin/rl beside this repository.
-mkt is $MKT, else mkt on PATH, else go run ./cmd/mkt in ../smidja-marketplace.`
+mkt is $MKT, else mkt on PATH, else go run ./smidja-marketplace-cli/cmd/mkt in
+../smidja-marketplace; marketplace likewise ($MARKETPLACE, PATH, or
+./smidja-marketplace/cmd/marketplace there).`
 
 // errFailed is a command that ran and found something wrong, said already.
 var errFailed = errors.New("failed")
