@@ -20,10 +20,13 @@ type extension struct {
 	ID       string
 	Dir      string
 	Manifest struct {
-		ID      string `json:"id"`
-		Version string `json:"version"`
-		Name    string `json:"name"`
-		Run     struct {
+		ID        string `json:"id"`
+		Version   string `json:"version"`
+		Name      string `json:"name"`
+		Publisher struct {
+			ID string `json:"id"`
+		} `json:"publisher"`
+		Run struct {
 			Runtime string `json:"runtime"`
 			Image   string `json:"image"`
 		} `json:"run"`

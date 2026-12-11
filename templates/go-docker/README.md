@@ -14,7 +14,8 @@ That copies this folder to `extensions/<id>/`, puts `<id>` wherever this folder 
 2. `locales/en.json` and `locales/cs.json`: the same keys in both; keep the `error.*` keys, which the kit's server answers with.
 3. `internal/hook/`: the hook points; `serve.Hook` is one call, `serve.Fail` an error in the protocol's shape.
 4. `icon.svg`: square, no script, no outside reference.
-5. A row in the root README's table, and this README rewritten for the extension with the same sections as `extensions/dead-links/README.md`: what it does (the opening), Build and run (with its variables), Add it to smidja explorer.
+5. `CHANGELOG.md`: a section per version under a heading naming it (`## 0.1.0`), what changed in it, at most 4 KiB; the app shows it on Updates (the test `TestDocs` checks the manifest's version has one).
+6. A row in the root README's table, and this README rewritten for the extension with the same sections as `extensions/dead-links/README.md`: what it does (the opening), Build and run (with its variables), Add it to smidja explorer.
 
 ## Build and run
 

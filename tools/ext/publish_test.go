@@ -22,11 +22,14 @@ type fakeTools struct {
 	t     *testing.T
 	pub   string
 	calls []string
+	ran   []string // the checks the configuration given to marketplace static lists
 }
 
 func (f *fakeTools) run(_, name string, args ...string) error {
 	f.calls = append(f.calls, name+" "+args[0])
 	switch {
+	case name == "rl" && args[1] == "check":
+		return nil
 	case name == "rl":
 		return os.WriteFile(flagValue(args, "--out"), []byte("package"), 0o644)
 	case args[0] == "static":
@@ -41,10 +44,16 @@ func (f *fakeTools) run(_, name string, args ...string) error {
 func (f *fakeTools) static(args []string) error {
 	var config struct {
 		Publishers []struct{ Keys []string }
+		Checks     []releaseChecks
 	}
 	raw, _ := os.ReadFile(flagValue(args, "-config"))
 	if err := json.Unmarshal(raw, &config); err != nil || !slices.Equal(config.Publishers[0].Keys, []string{f.pub}) {
 		f.t.Errorf("the configuration's publisher: %s, %v", raw, err)
+	}
+	if len(config.Checks) != 1 || config.Checks[0].Name != "smidja.ready" || config.Checks[0].Version != "0.1.0" || config.Checks[0].Kind != "extension" {
+		f.t.Errorf("the configuration's checks: %s", raw)
+	} else {
+		f.ran = config.Checks[0].Ran
 	}
 	var key struct{ Public, Seed string }
 	raw, _ = os.ReadFile(flagValue(args, "-key"))
@@ -93,7 +102,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	root := t.TempDir()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	pubText := base64.StdEncoding.EncodeToString(pub)
-	manifest := `{"id": %q, "version": "0.1.0", "run": {"runtime": "docker", "image": "ghcr.io/smidjaworks/%s:0.1.0@sha256:%s"}}`
+	manifest := `{"id": %q, "version": "0.1.0", "publisher": {"id": "smidja"}, "run": {"runtime": "docker", "image": "ghcr.io/smidjaworks/%s:0.1.0@sha256:%s"}}`
 	write(t, filepath.Join(root, "extensions", "ready", "extension.json"), fmt.Sprintf(manifest, "ready", "ready", strings.Repeat("a", 64)))
 	write(t, filepath.Join(root, "extensions", "draft", "extension.json"), fmt.Sprintf(manifest, "draft", "draft", strings.Repeat("0", 64)))
 	write(t, filepath.Join(root, "market", "static.json"), `{"products": [], "publishers": [{"id": "smidja", "name": "smidja", "keys": []}]}`)
@@ -101,8 +110,10 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	key := filepath.Join(t.TempDir(), "smidja.key")
 	write(t, key, base64.StdEncoding.EncodeToString(priv.Seed())+"\n")
 	f := &fakeTools{t: t, pub: pubText}
+	write(t, filepath.Join(root, "extensions", "ready", "go.mod"), "module smidja.app/extensions/ready\n")
+	live := func(string, extension) error { f.calls = append(f.calls, "live"); return nil }
 	return publishing{r: repo{root: root}, run: f.run, rl: tool{argv: []string{"rl"}},
-		mkt: tool{argv: []string{"mkt"}}, market: tool{argv: []string{"marketplace"}}, key: key, base: defaultBase}, f
+		mkt: tool{argv: []string{"mkt"}}, market: tool{argv: []string{"marketplace"}}, key: key, base: defaultBase, liveFn: live}, f
 }
 
 func TestPublish(t *testing.T) {
@@ -110,11 +121,39 @@ func TestPublish(t *testing.T) {
 	if err := p.publish(); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+	if want := []string{"rl extension", "rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
 		t.Errorf("calls %q, want %q", f.calls, want)
+	}
+	if want := []string{checkProduct}; !slices.Equal(f.ran, want) {
+		t.Errorf("checks %q, want %q", f.ran, want)
 	}
 	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "packages", "ready-0.1.0.smidja-extension")); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestPublishLive runs the conformance check too and lists it.
+func TestPublishLive(t *testing.T) {
+	p, f := fixture(t)
+	p.live = true
+	if err := p.publish(); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"rl extension", "live", "rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+		t.Errorf("calls %q, want %q", f.calls, want)
+	}
+	if want := []string{checkProduct, checkConformance}; !slices.Equal(f.ran, want) {
+		t.Errorf("checks %q, want %q", f.ran, want)
+	}
+}
+
+// TestPublishCheckFails stops before packing when a check fails.
+func TestPublishCheckFails(t *testing.T) {
+	p, f := fixture(t)
+	p.live = true
+	p.liveFn = func(string, extension) error { return errFailed }
+	if err := p.publish(); err == nil || slices.Contains(f.calls, "marketplace static") {
+		t.Errorf("published: %v, calls %q", err, f.calls)
 	}
 }
 

@@ -11,7 +11,8 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
   - `locales/en.json` (required) and `locales/cs.json`, the same keys in both, Czech written properly; the tool's own sentences come from them too, in the request's `language`;
   - its runtime: a `Dockerfile` (with `Dockerfile.dockerignore`, the build context being the root) for `docker`, or what its `run` names. Go is not a runtime: a Go tool ships as an `exe` or an image (manifest §4);
   - its own tests, which validate the served manifest, every reply and every progress line against the family schema (`kit/exttest`), skipping with a message when the schema file is absent;
-  - its `README.md`: what it does, its variables, how to build, run and add it.
+  - its `README.md`: what it does, its variables, how to build, run and add it; the marketplace lists it (UTF-8, at most 128 KiB);
+  - its `CHANGELOG.md`: a section per version under a heading naming it (`## 0.2.0`), what changed, at most 4 KiB: the release notes the marketplace lists and the app shows on Updates. A new version gets its section in the same change (the kit's `CheckDocs` test fails without it).
 - **The checks pass**: its tests, `task lint`, and smidja explorer's conformance check (`task check -- -live <id>`, or `-address` for a tool run by hand; hooks §9).
 - **Loopback only**: a tool serves plain HTTP for the app on loopback; in Docker it listens inside the container and the app publishes it only on the host's `127.0.0.1`. The image needs no mounts, no host network, no privileges (manifest §4).
 - A tool checks `X-Smidja-Key` on every request (`checksKey: true`) and never logs the key.
@@ -36,7 +37,7 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 
 ### Publishing
 
-- The extensions reach the app's marketplace as a **static source** (the marketplace's decision 0007): `task publish` (pack and sign every extension, `marketplace static` into `dist/site/`, read back with `mkt catalog -static`), `task pages` (commit `dist/site` to the local `gh-pages`), then the owner pushes `gh-pages`. README, Publishing.
+- The extensions reach the app's marketplace as a **static source** (the marketplace's decision 0007): `task publish` (check, pack and sign every extension, `marketplace static` into `dist/site/`, read back with `mkt catalog -static`), `task pages` (commit `dist/site` to the local `gh-pages`), then the owner pushes `gh-pages`. README, Publishing.
 - **Never push, never change anything on GitHub** (branches, Pages, secrets, releases) unless the owner asks; `task pages` only commits locally. Never run `publish` with the owner's key: try it with a throwaway key made in a temporary folder and a throwaway `market/publisher.pub`, and restore the file and delete the key after.
 - `market/publisher.pub` holds only public keys; `market/static.json` is the source's configuration (`products`, `indexTtl`, the one publisher with `keys: []`, which `publish` fills from `publisher.pub`, and `revoked`). A key is replaced by adding the new one to `publisher.pub` and, once nothing signed by the old one is published, revoking the old one in `revoked.keys`; a bad release is listed in `revoked.versions` with a reason and a time. Edits to either file are published by the next `publish`.
 - The source is signed by the publisher's key; it claims no level above Signed (the app refuses more). It expires `indexTtl` (30 days) after its build: rebuilt at least every two weeks. `.github/workflows/pages.yml` only checks the published catalogue's presence and expiry; it builds and signs nothing, and the signing key is never in GitHub nor in this repository.
