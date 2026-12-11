@@ -91,9 +91,26 @@ func writeSourceKey(dir string, priv ed25519.PrivateKey) (string, error) {
 	return path, os.WriteFile(path, raw, 0o600)
 }
 
+// The checks publish runs, as the marketplace names a publisher's checks
+// (its decision 0015).
+const (
+	checkProduct     = "product-check" // rl extension check: the folder as smidja explorer checks it
+	checkConformance = "conformance"   // rl extension check against the running tool
+)
+
+// releaseChecks are the checks publish ran on one release, as the static
+// source's configuration lists them.
+type releaseChecks struct {
+	Kind    string   `json:"kind"`
+	Name    string   `json:"name"`
+	Version string   `json:"version"`
+	Ran     []string `json:"ran"`
+}
+
 // writeStaticConfig copies static.json to dst with its one publisher's
-// keys set to pubs; everything else stays as written.
-func writeStaticConfig(src, dst string, pubs []string) error {
+// keys set to pubs and its checks to ran; everything else stays as
+// written.
+func writeStaticConfig(src, dst string, pubs []string, ran []releaseChecks) error {
 	raw, err := os.ReadFile(src)
 	if err != nil {
 		return err
@@ -108,6 +125,9 @@ func writeStaticConfig(src, dst string, pubs []string) error {
 	}
 	publishers[0]["keys"] = pubs
 	if config["publishers"], err = json.Marshal(publishers); err != nil {
+		return err
+	}
+	if config["checks"], err = json.Marshal(ran); err != nil {
 		return err
 	}
 	out, err := json.MarshalIndent(config, "", "  ")

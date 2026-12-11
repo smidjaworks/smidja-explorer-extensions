@@ -12,10 +12,14 @@ import (
 	"strings"
 )
 
-// publish packs and signs every extension and writes them as a static
-// marketplace source (the marketplace's marketplace static, its decision 0007) into
-// dist/site/, then reads it back as smidja explorer does (mkt catalog
-// -static) from a server on loopback.
+// publish checks, packs and signs every extension and writes them as a
+// static marketplace source (the marketplace's marketplace static, its
+// decision 0007) into dist/site/, then reads it back as smidja explorer does
+// (mkt catalog -static) from a server on loopback. The checks it ran on each
+// release (rl extension check, and with -live the conformance check) go
+// into the source's configuration, which lists them as the publisher's
+// (the marketplace's decision 0015); README.md and CHANGELOG.md travel in
+// the package, where the marketplace reads them.
 
 // defaultBase is the path the source is served at on GitHub Pages,
 // https://smidjaworks.github.io/smidja-explorer-extensions/. A path, not a
@@ -50,13 +54,16 @@ type publishing struct {
 	market tool // the marketplace's server binary, for marketplace static
 	key    string
 	base   string
+	live   bool                               // run the conformance check on each Go extension
+	liveFn func(rl string, e extension) error // the conformance check; the tests fake it
 }
 
 func (r repo) publishCommand(args []string) error {
-	p := publishing{r: r, run: command}
+	p := publishing{r: r, run: command, liveFn: r.checkLive}
 	ids, err := flags("publish", args, func(fs *flag.FlagSet) {
 		fs.StringVar(&p.key, "key", os.Getenv("SMIDJA_SIGNING_KEY"), "the signing key file, outside the repository")
 		fs.StringVar(&p.base, "base", defaultBase, "the path the source is served at on its host")
+		fs.BoolVar(&p.live, "live", false, "also build and start each Go extension and run the conformance check against it")
 	})
 	if err != nil {
 		return err
@@ -119,10 +126,11 @@ func (p publishing) publish() error {
 	}
 	dist := filepath.Join(p.r.root, "dist")
 	packages, site := filepath.Join(dist, "packages"), filepath.Join(dist, "site")
-	if err := p.packAll(packages); err != nil {
+	ran, err := p.packAll(packages)
+	if err != nil {
 		return err
 	}
-	if err := p.build(packages, site, pubs, priv); err != nil {
+	if err := p.build(packages, site, pubs, priv, ran); err != nil {
 		return err
 	}
 	if err := checkSizes(site, pagesFileCap); err != nil {
@@ -155,32 +163,60 @@ func (p publishing) keys() ([]string, ed25519.PrivateKey, error) {
 	return pubs, priv, nil
 }
 
-// packAll packs and signs every extension ready to publish into a fresh
-// dir; one whose image is not pushed yet is left out.
-func (p publishing) packAll(dir string) error {
+// packAll checks, packs and signs every extension ready to publish into a
+// fresh dir; one whose image is not pushed yet is left out. It gives the
+// checks each release passed.
+func (p publishing) packAll(dir string) ([]releaseChecks, error) {
 	exts, err := p.r.extensions(nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err := freshDir(p.r.root, dir); err != nil {
-		return err
+		return nil, err
 	}
-	packed := 0
+	var ran []releaseChecks
 	for _, e := range exts {
 		if !e.ready() {
 			fmt.Printf("== publish: %s left out: its run.image has the placeholder digest until the image is pushed\n", e.ID)
 			continue
 		}
+		checks, err := p.checkOne(e)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", e.ID, err)
+		}
 		fmt.Printf("== pack: %s\n", e.ID)
 		if err := p.rl.call(p.run, p.r.root, packArgs(e, dir, p.key)...); err != nil {
-			return fmt.Errorf("%s: %w", e.ID, err)
+			return nil, fmt.Errorf("%s: %w", e.ID, err)
 		}
-		packed++
+		ran = append(ran, checks)
 	}
-	if packed == 0 {
-		return errors.New("nothing to publish: no extension is ready")
+	if len(ran) == 0 {
+		return nil, errors.New("nothing to publish: no extension is ready")
 	}
-	return nil
+	return ran, nil
+}
+
+// checkOne runs smidja explorer's check of the folder (rl extension check)
+// and, with -live, the conformance check against the running tool; a
+// failure stops the publish. It gives what ran.
+func (p publishing) checkOne(e extension) (releaseChecks, error) {
+	c := releaseChecks{Kind: "extension", Name: e.Manifest.Publisher.ID + "." + e.ID, Version: e.Manifest.Version}
+	fmt.Printf("== check: %s\n", e.ID)
+	if err := p.rl.call(p.run, p.r.root, "extension", "check", e.Dir); err != nil {
+		return c, err
+	}
+	c.Ran = append(c.Ran, checkProduct)
+	switch {
+	case p.live && e.isGo():
+		fmt.Printf("== conformance: %s\n", e.ID)
+		if err := p.liveFn(p.rl.argv[0], e); err != nil {
+			return c, err
+		}
+		c.Ran = append(c.Ran, checkConformance)
+	case p.live:
+		fmt.Printf("%s is not a Go module: no conformance check here; run it by hand (check -address)\n", e.ID)
+	}
+	return c, nil
 }
 
 // placeholderDigest is the digest run.image holds until its image is pushed.
@@ -192,17 +228,18 @@ func (e extension) ready() bool {
 	return !strings.HasSuffix(e.Manifest.Run.Image, placeholderDigest)
 }
 
-// build writes the source into site with marketplace static, from market/static.json
-// with the publisher's keys filled in and the signing key as mkt reads one,
-// both in a temporary folder removed after.
-func (p publishing) build(packages, site string, pubs []string, priv ed25519.PrivateKey) error {
+// build writes the source into site with marketplace static, from
+// market/static.json with the publisher's keys and the checks that ran
+// filled in and the signing key as mkt reads one, both in a temporary
+// folder removed after.
+func (p publishing) build(packages, site string, pubs []string, priv ed25519.PrivateKey, ran []releaseChecks) error {
 	tmp, err := os.MkdirTemp("", "ext-publish-")
 	if err != nil {
 		return err
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
 	config := filepath.Join(tmp, "static.json")
-	if err := writeStaticConfig(filepath.Join(p.r.root, "market", "static.json"), config, pubs); err != nil {
+	if err := writeStaticConfig(filepath.Join(p.r.root, "market", "static.json"), config, pubs, ran); err != nil {
 		return err
 	}
 	key, err := writeSourceKey(tmp, priv)

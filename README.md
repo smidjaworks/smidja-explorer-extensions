@@ -12,7 +12,7 @@ Extensions of smidja explorer, the smidja family's file explorer and reference-i
 
 ```
 extensions/<id>/      one extension, named by its id: extension.json, locales/, icon,
-                      its code, its runtime (Dockerfile), its tests, its README
+                      its code, its runtime (Dockerfile), its tests, its README and CHANGELOG
 kit/                  Go module shared by the Go extensions: protocol (envelope, profile
                       shapes, blocks), texts (locales, served manifest), serve (key,
                       handshake, hooks, errors, the program's run), exttest (schema,
@@ -47,8 +47,10 @@ task check  -- -address http://127.0.0.1:8080 -key <key> <id>
                                   the conformance check against a tool run by hand (e.g. in Docker)
 task pack   [-- [-key <file>] [<id>...]]
                                   rl extension pack of each into dist/<id>-<version>.smidja-extension
-task publish [-- -key <file>]     every extension packed and signed, then the static marketplace
-                                  source in dist/site, read back as the app reads it (Publishing)
+task publish [-- -key <file>] [-- -live]
+                                  every extension checked, packed and signed, then the static
+                                  marketplace source in dist/site, read back as the app reads it;
+                                  -live also runs the conformance check on each Go extension (Publishing)
 task pages                        dist/site committed as the local branch gh-pages (never pushed)
 task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
 ```
@@ -68,7 +70,7 @@ and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Witho
 ## A new extension
 
 1. `task new -- <id>`: the template copied to `extensions/<id>/` with the id in its manifest, module, `cmd/` and Dockerfile, and the module added to `go.work`.
-2. Its manifest, locales, hooks, icon and README, as the template's README lists; the rules in [AGENTS.md](AGENTS.md).
+2. Its manifest, locales, hooks, icon, README and CHANGELOG, as the template's README lists; the rules in [AGENTS.md](AGENTS.md).
 3. `task test -- <id>`, `task lint -- <id>`, `task check -- -live <id>` pass.
 4. A row in the table above.
 5. Once its image is pushed and `run.image` pinned to its digest, the next `task publish` lists it in the marketplace source; until then `publish` leaves it out and says so.
@@ -98,7 +100,7 @@ task pages
 git push origin gh-pages
 ```
 
-`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `marketplace static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
+`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It checks each extension with `rl extension check` (and, with `-live`, builds and starts each Go extension and runs the conformance check against it; a failure stops the publish), packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `marketplace static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
 
 ```
 dist/site/.nojekyll
@@ -108,6 +110,8 @@ dist/site/v1/products/explorer/kinds/extension/index.json, .sig
 dist/site/v1/packages/<2 hex>/<sha256>.smidja-extension   every package
 dist/site/v1/icons/…, v1/items/extension/<name>
 ```
+
+**What the app shows.** Besides the manifest, the marketplace reads two files of each package (its decision 0015): `README.md`, shown on the extension's page, and the section of `CHANGELOG.md` under the heading naming the version (`## 0.1.0`), shown as the version's release notes on the page and in Updates' What changes. `publish` also tells the source which checks it ran on each release (`product-check`, and `conformance` with `-live`): they go into the configuration `marketplace static` reads (`checks`, written in the temporary copy of `static.json`), and the app lists them under What was checked as the publisher's, beside the source's own (the package, the signature, the manifest). A new version gets its changelog section before it is published.
 
 **The address.** The app's source is `https://smidjaworks.github.io/smidja-explorer-extensions/`, with the publisher's public key (`publisher.pub`) pinned. The documents' URLs are host-relative (`/smidja-explorer-extensions/v1/…`), which the app resolves against the document's own address; another path is `task publish -- -base /<path>`.
 

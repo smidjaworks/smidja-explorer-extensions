@@ -16,6 +16,12 @@ func TestIconIsSafe(t *testing.T) {
 	exttest.CheckIcon(t, "icon.svg", raw)
 }
 
+// README.md and CHANGELOG.md are what the marketplace lists: the changelog
+// has the release notes of the manifest's version.
+func TestDocs(t *testing.T) {
+	exttest.CheckDocs(t, os.DirFS("."))
+}
+
 // Every English key is in every other language, and no other.
 func TestLocalesHaveTheSameKeys(t *testing.T) {
 	exttest.CheckLocales(t, Files)
