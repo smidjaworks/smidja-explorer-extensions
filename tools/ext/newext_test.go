@@ -34,7 +34,7 @@ func TestValidID(t *testing.T) {
 }
 
 func TestImageTag(t *testing.T) {
-	if got := imageTag("smidja/dead-links:0.1.0@sha256:00"); got != "smidja/dead-links:0.1.0" {
+	if got := imageTag("ghcr.io/smidjaworks/dead-links:0.1.0@sha256:00"); got != "ghcr.io/smidjaworks/dead-links:0.1.0" {
 		t.Errorf("imageTag: %q", got)
 	}
 }

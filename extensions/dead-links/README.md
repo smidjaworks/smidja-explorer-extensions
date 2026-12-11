@@ -17,11 +17,11 @@ Go 1.27 for the tests; Docker for the image. From the repository's root:
 
 ```
 task test -- dead-links                       the tests; the schema checks need ../smidja-extensions
-task image -- dead-links                      the image, smidja/dead-links:0.1.0
-docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/dead-links:0.1.0
+task image -- dead-links                      the image, ghcr.io/smidjaworks/dead-links:0.1.0
+docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/dead-links:0.1.0
 ```
 
-`task image` runs `docker build -f extensions/dead-links/Dockerfile -t smidja/dead-links:0.1.0 .` at the root: the image needs `kit/` beside the extension.
+`task image` runs `docker build -f extensions/dead-links/Dockerfile -t ghcr.io/smidjaworks/dead-links:0.1.0 .` at the root: the image needs `kit/` beside the extension.
 
 | Variable | Meaning |
 |---|---|
