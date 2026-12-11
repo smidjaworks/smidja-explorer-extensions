@@ -28,7 +28,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/d
 | `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
 | `SMIDJA_PORT` | The port inside the container, default 8080 |
 | `DEAD_LINKS_DIALOG` | `1` answers with the dialog (M1b) instead of the tags and a toast |
-| `DEAD_LINKS_HOST` | The address to listen on, default `SMIDJA_HOST`, else `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
+| `DEAD_LINKS_HOST` | The address to listen on, default `SMIDJA_HOST`, else `127.0.0.1`; the image sets `SMIDJA_HOST=0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
 | `SMIDJA_SCHEMA` | For the tests: the path of `explorer-1.json`, when `smidja-extensions` is not beside this repository |
 
 The manifest's `run.image` is pinned by digest, as the schema requires; `extension.json` holds a placeholder digest until the image is built and pushed, when the release writes the real one.
