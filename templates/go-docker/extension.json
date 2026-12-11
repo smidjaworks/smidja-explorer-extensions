@@ -17,5 +17,5 @@
   ],
   "concurrency": 1,
   "checksKey": true,
-  "run": { "runtime": "docker", "image": "smidja/go-docker-template:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
+  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/go-docker-template:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
 }

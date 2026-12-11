@@ -1,7 +1,7 @@
 # The dead link checker: a static Go program in a distroless image, which
 # has the CA certificates HTTPS needs and a non-root user. Built from the
 # repository's root, as it needs kit/ beside it:
-#   docker build -f extensions/dead-links/Dockerfile -t smidja/dead-links:0.1.0 .
+#   docker build -f extensions/dead-links/Dockerfile -t ghcr.io/smidjaworks/dead-links:0.1.0 .
 
 FROM golang:1.27 AS build
 WORKDIR /src

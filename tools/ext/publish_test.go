@@ -93,7 +93,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	root := t.TempDir()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	pubText := base64.StdEncoding.EncodeToString(pub)
-	manifest := `{"id": %q, "version": "0.1.0", "run": {"runtime": "docker", "image": "smidja/%s:0.1.0@sha256:%s"}}`
+	manifest := `{"id": %q, "version": "0.1.0", "run": {"runtime": "docker", "image": "ghcr.io/smidjaworks/%s:0.1.0@sha256:%s"}}`
 	write(t, filepath.Join(root, "extensions", "ready", "extension.json"), fmt.Sprintf(manifest, "ready", "ready", strings.Repeat("a", 64)))
 	write(t, filepath.Join(root, "extensions", "draft", "extension.json"), fmt.Sprintf(manifest, "draft", "draft", strings.Repeat("0", 64)))
 	write(t, filepath.Join(root, "market", "static.json"), `{"products": [], "publishers": [{"id": "smidja", "name": "smidja", "keys": []}]}`)

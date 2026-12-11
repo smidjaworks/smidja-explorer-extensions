@@ -73,6 +73,8 @@ and give it to `task pack` as `-- -key <file>` or in `SMIDJA_SIGNING_KEY`. Witho
 4. A row in the table above.
 5. Once its image is pushed and `run.image` pinned to its digest, the next `task publish` lists it in the marketplace source; until then `publish` leaves it out and says so.
 
+   Images live in GitHub's registry only, as `ghcr.io/smidjaworks/<id>` (no Docker Hub for now). Once: `docker login ghcr.io` with a GitHub token that may write packages. Each version: `task image -- <id>`, `docker push ghcr.io/smidjaworks/<id>:<version>`, the digest the push prints into `run.image` (`ghcr.io/smidjaworks/<id>:<version>@sha256:<digest>`), and the package made public once (GitHub › the organisation's Packages › the package › Package settings › Change visibility), so the app pulls it without signing in.
+
 An extension in another runtime (Node, Python, an `exe`) is a folder under `extensions/` too, with its own tests; `list`, `check`, `pack` and `publish` work on any folder, `test`, `vet` and `lint` on Go modules.
 
 ## Publishing

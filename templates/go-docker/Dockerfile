@@ -1,7 +1,7 @@
 # The template's extension: a static Go program in a distroless image, which
 # has the CA certificates HTTPS needs and a non-root user. Built from the
 # repository's root, as it needs kit/ beside it:
-#   docker build -f extensions/go-docker-template/Dockerfile -t smidja/go-docker-template:0.1.0 .
+#   docker build -f extensions/go-docker-template/Dockerfile -t ghcr.io/smidjaworks/go-docker-template:0.1.0 .
 
 FROM golang:1.27 AS build
 WORKDIR /src
