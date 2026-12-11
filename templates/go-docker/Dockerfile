@@ -13,6 +13,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/go-dock
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/go-docker-template /go-docker-template
 USER nonroot:nonroot
-ENV SMIDJA_PORT=8080
+ENV SMIDJA_PORT=8080 SMIDJA_HOST=0.0.0.0
 EXPOSE 8080
 ENTRYPOINT ["/go-docker-template"]

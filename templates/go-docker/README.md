@@ -31,7 +31,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/go-docker-temp
 |---|---|
 | `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
 | `SMIDJA_PORT` | The port, default 8080 |
-| `SMIDJA_HOST` | The address to listen on, default `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
+| `SMIDJA_HOST` | The address to listen on, default `127.0.0.1`; the image sets `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
 
 ## Add it to smidja explorer
 

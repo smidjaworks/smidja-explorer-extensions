@@ -1,6 +1,6 @@
 // Command go-docker-template is the template's extension: an HTTP server
-// on SMIDJA_PORT (default 8080), on SMIDJA_HOST (default 0.0.0.0, inside
-// its container), that answers only calls carrying SMIDJA_KEY.
+// on SMIDJA_PORT (default 8080), on SMIDJA_HOST (default 127.0.0.1; its
+// image sets 0.0.0.0 inside the container), that answers only calls carrying SMIDJA_KEY.
 package main
 
 import (
@@ -33,7 +33,7 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	srv := &http.Server{
-		Addr:              net.JoinHostPort(serve.Env("SMIDJA_HOST", "0.0.0.0"), serve.Env("SMIDJA_PORT", "8080")),
+		Addr:              net.JoinHostPort(serve.Env("SMIDJA_HOST", "127.0.0.1"), serve.Env("SMIDJA_PORT", "8080")),
 		Handler:           serve.Handler(serve.Config{Key: key, Manifest: manifest, Texts: t, Log: log, Hooks: hook.Hooks(t, log)}),
 		ReadHeaderTimeout: 10 * time.Second,
 		WriteTimeout:      11 * time.Minute,

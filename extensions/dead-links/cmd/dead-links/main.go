@@ -2,8 +2,9 @@
 // explorer: an HTTP server on SMIDJA_PORT (default 8080) that answers only
 // calls carrying SMIDJA_KEY. DEAD_LINKS_DIALOG=1 answers Check links with
 // the dialog of the dead links instead of the tags and a toast. It listens
-// on DEAD_LINKS_HOST, else SMIDJA_HOST, else 0.0.0.0 (inside its
-// container).
+// on DEAD_LINKS_HOST, else SMIDJA_HOST, else 127.0.0.1: only this
+// computer. Its image sets SMIDJA_HOST=0.0.0.0, as inside the container
+// Docker publishes the port only on the host's 127.0.0.1.
 package main
 
 import (
@@ -32,7 +33,7 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	host := serve.Env("DEAD_LINKS_HOST", serve.Env("SMIDJA_HOST", "0.0.0.0"))
+	host := serve.Env("DEAD_LINKS_HOST", serve.Env("SMIDJA_HOST", "127.0.0.1"))
 	srv := &http.Server{
 		Addr:              net.JoinHostPort(host, serve.Env("SMIDJA_PORT", "8080")),
 		Handler:           server.New(cfg),
