@@ -15,7 +15,7 @@ import (
 
 // The files of market/ and the keys: publisher.pub holds the publisher's
 // public keys, one in base64 a line, # for a comment (rl extension keygen
-// writes <key>.pub so); static.json is mkt static's configuration, whose one
+// writes <key>.pub so); static.json is marketplace static's configuration, whose one
 // publisher gets those keys when publish runs.
 
 // readPublicKeys reads publisher.pub; without a key in it, the key is not

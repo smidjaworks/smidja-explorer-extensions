@@ -53,7 +53,7 @@ task pages                        dist/site committed as the local branch gh-pag
 task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
 ```
 
-`check`, `pack` and `publish` run smidja explorer's own `rl`: `$RL`, else `rl` on `PATH`, else `../file-explorer/bin/rl` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it. `publish` also runs the marketplace's `mkt`: `$MKT`, else `mkt` on `PATH`, else `go run ./cmd/mkt` in `../smidja-marketplace`.
+`check`, `pack` and `publish` run smidja explorer's own `rl`: `$RL`, else `rl` on `PATH`, else `../file-explorer/bin/rl` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it. `publish` also runs the marketplace's `mkt` and its server's `marketplace static`: `$MKT` and `$MARKETPLACE`, else `mkt` and `marketplace` on `PATH`, else `go run ./smidja-marketplace-cli/cmd/mkt` and `go run ./smidja-marketplace/cmd/marketplace` in `../smidja-marketplace`.
 
 ### Signing
 
@@ -98,7 +98,7 @@ task pages
 git push origin gh-pages
 ```
 
-`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `mkt static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
+`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `marketplace static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
 
 ```
 dist/site/.nojekyll

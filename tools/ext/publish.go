@@ -13,7 +13,7 @@ import (
 )
 
 // publish packs and signs every extension and writes them as a static
-// marketplace source (the marketplace's mkt static, its decision 0007) into
+// marketplace source (the marketplace's marketplace static, its decision 0007) into
 // dist/site/, then reads it back as smidja explorer does (mkt catalog
 // -static) from a server on loopback.
 
@@ -43,12 +43,13 @@ type tool struct {
 // publishing is one publish: the repository, the tools and how they run,
 // the signing key's file and the source's path.
 type publishing struct {
-	r    repo
-	run  runner
-	rl   tool
-	mkt  tool
-	key  string
-	base string
+	r      repo
+	run    runner
+	rl     tool
+	mkt    tool
+	market tool // the marketplace's server binary, for marketplace static
+	key    string
+	base   string
 }
 
 func (r repo) publishCommand(args []string) error {
@@ -67,27 +68,34 @@ func (r repo) publishCommand(args []string) error {
 	if err != nil {
 		return err
 	}
-	if p.mkt, err = r.mktTool(); err != nil {
+	if p.mkt, err = r.marketplaceTool("MKT", "mkt", "smidja-marketplace-cli"); err != nil {
+		return err
+	}
+	if p.market, err = r.marketplaceTool("MARKETPLACE", "marketplace", "smidja-marketplace"); err != nil {
 		return err
 	}
 	p.rl = tool{argv: []string{rl}}
 	return p.publish()
 }
 
-// mktTool finds the marketplace's mkt: $MKT, else mkt on PATH, else go run
-// in ../smidja-marketplace beside this repository.
-func (r repo) mktTool() (tool, error) {
-	if p := os.Getenv("MKT"); p != "" {
+// marketplaceTool finds one of the marketplace's programs: mkt (the
+// publisher's tool, in its module smidja-marketplace-cli) or marketplace
+// (the server, whose marketplace static writes a source). $<env>, else name
+// on PATH, else go run in the marketplace's repository beside this one,
+// whose go.work joins its modules.
+func (r repo) marketplaceTool(env, name, module string) (tool, error) {
+	if p := os.Getenv(env); p != "" {
 		return tool{argv: []string{p}}, nil
 	}
-	if p, err := exec.LookPath("mkt"); err == nil {
+	if p, err := exec.LookPath(name); err == nil {
 		return tool{argv: []string{p}}, nil
 	}
 	dir := filepath.Join(filepath.Dir(r.root), "smidja-marketplace")
-	if _, err := os.Stat(filepath.Join(dir, "cmd", "mkt")); err == nil {
-		return tool{dir: dir, argv: []string{"go", "run", "./cmd/mkt"}}, nil
+	pkg := "./" + module + "/cmd/" + name
+	if _, err := os.Stat(filepath.Join(dir, module, "cmd", name)); err == nil {
+		return tool{dir: dir, argv: []string{"go", "run", pkg}}, nil
 	}
-	return tool{}, errors.New("mkt not found: set MKT, put mkt on PATH, or have smidja-marketplace beside this repository")
+	return tool{}, fmt.Errorf("%s not found: set %s, put %s on PATH, or have smidja-marketplace beside this repository", name, env, name)
 }
 
 // call runs the tool with args.
@@ -184,7 +192,7 @@ func (e extension) ready() bool {
 	return !strings.HasSuffix(e.Manifest.Run.Image, placeholderDigest)
 }
 
-// build writes the source into site with mkt static, from market/static.json
+// build writes the source into site with marketplace static, from market/static.json
 // with the publisher's keys filled in and the signing key as mkt reads one,
 // both in a temporary folder removed after.
 func (p publishing) build(packages, site string, pubs []string, priv ed25519.PrivateKey) error {
@@ -205,7 +213,7 @@ func (p publishing) build(packages, site string, pubs []string, priv ed25519.Pri
 		return err
 	}
 	fmt.Println("== static source")
-	return p.mkt.call(p.run, p.r.root, "static", "-config", config, "-packages", packages,
+	return p.market.call(p.run, p.r.root, "static", "-config", config, "-packages", packages,
 		"-key", key, "-out", site, "-base", p.base)
 }
 
