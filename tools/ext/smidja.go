@@ -9,19 +9,20 @@ import (
 	"path/filepath"
 )
 
-// rlPath finds smidja explorer's rl: $RL, else rl on PATH, else the one
-// built in ../file-explorer/bin beside this repository.
-func (r repo) rlPath() (string, error) {
-	if p := os.Getenv("RL"); p != "" {
+// smidjaPath finds smidja, smidja explorer's command line: $SMIDJA, else
+// smidja on PATH, else the one built in ../file-explorer/bin beside this
+// repository.
+func (r repo) smidjaPath() (string, error) {
+	if p := os.Getenv("SMIDJA"); p != "" {
 		return p, nil
 	}
-	if p, err := exec.LookPath("rl"); err == nil {
+	if p, err := exec.LookPath("smidja"); err == nil {
 		return p, nil
 	}
-	if p, err := exec.LookPath(filepath.Join(filepath.Dir(r.root), "file-explorer", "bin", "rl")); err == nil {
+	if p, err := exec.LookPath(filepath.Join(filepath.Dir(r.root), "file-explorer", "bin", "smidja")); err == nil {
 		return p, nil
 	}
-	return "", errors.New("rl not found: set RL, put rl on PATH, or build smidja explorer beside this repository (wails3 build)")
+	return "", errors.New("smidja not found: set SMIDJA, put smidja on PATH, or build smidja explorer beside this repository (wails3 build)")
 }
 
 type checkFlags struct {
@@ -45,10 +46,10 @@ func (r repo) checkCommand(args []string) error {
 	return r.check(ids, f)
 }
 
-// check runs rl extension check on each folder, with its tool's address
+// check runs smidja extension check on each folder, with its tool's address
 // when there is one, all of them even when one fails.
 func (r repo) check(ids []string, f checkFlags) error {
-	rl, err := r.rlPath()
+	smidja, err := r.smidjaPath()
 	if err != nil {
 		return err
 	}
@@ -59,7 +60,7 @@ func (r repo) check(ids []string, f checkFlags) error {
 	failed := 0
 	for _, e := range exts {
 		fmt.Printf("== check: %s\n", e.ID)
-		if err := r.checkOne(rl, e, f); err != nil {
+		if err := r.checkOne(smidja, e, f); err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", e.ID, err)
 			failed++
 		}
@@ -70,16 +71,16 @@ func (r repo) check(ids []string, f checkFlags) error {
 	return nil
 }
 
-func (r repo) checkOne(rl string, e extension, f checkFlags) error {
+func (r repo) checkOne(smidja string, e extension, f checkFlags) error {
 	switch {
 	case f.address != "":
-		return command(r.root, rl, "extension", "check", e.Dir, "--address", f.address, "--key", f.key)
+		return command(r.root, smidja, "extension", "check", e.Dir, "--address", f.address, "--key", f.key)
 	case f.live && e.isGo():
-		return r.checkLive(rl, e)
+		return r.checkLive(smidja, e)
 	case f.live:
 		fmt.Printf("%s is not a Go module: its folder is checked; start it by hand and give -address for the rest\n", e.ID)
 	}
-	return command(r.root, rl, "extension", "check", e.Dir)
+	return command(r.root, smidja, "extension", "check", e.Dir)
 }
 
 func (r repo) packCommand(args []string) error {
@@ -90,7 +91,7 @@ func (r repo) packCommand(args []string) error {
 	if err != nil {
 		return err
 	}
-	rl, err := r.rlPath()
+	smidja, err := r.smidjaPath()
 	if err != nil {
 		return err
 	}
@@ -102,25 +103,25 @@ func (r repo) packCommand(args []string) error {
 		fmt.Println("no key (-key or SMIDJA_SIGNING_KEY): the packages are not signed")
 	}
 	for _, e := range exts {
-		if err := r.pack(rl, e, key); err != nil {
+		if err := r.pack(smidja, e, key); err != nil {
 			return fmt.Errorf("%s: %w", e.ID, err)
 		}
 	}
 	return nil
 }
 
-// pack writes dist/<id>-<version>.smidja-extension; rl refuses to write
+// pack writes dist/<id>-<version>.smidja-extension; smidja refuses to write
 // over one there already.
-func (r repo) pack(rl string, e extension, key string) error {
+func (r repo) pack(smidja string, e extension, key string) error {
 	dist := filepath.Join(r.root, "dist")
 	if err := os.MkdirAll(dist, 0o755); err != nil {
 		return err
 	}
 	fmt.Printf("== pack: %s\n", e.ID)
-	return command(r.root, rl, packArgs(e, dist, key)...)
+	return command(r.root, smidja, packArgs(e, dist, key)...)
 }
 
-// packArgs are rl's arguments packing e into dir as
+// packArgs are smidja's arguments packing e into dir as
 // <id>-<version>.smidja-extension, signed when key is a key file.
 func packArgs(e extension, dir, key string) []string {
 	args := []string{"extension", "pack", e.Dir, "--out", filepath.Join(dir, e.packageName())}

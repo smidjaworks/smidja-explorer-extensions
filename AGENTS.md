@@ -20,7 +20,7 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 - **Never the owner's files**: a tool never deletes, moves, renames or writes over a file of the owner's, and changes nothing of the app's; it acts only through what its replies ask (tags, a toast, a view), within the permissions granted (trust §5).
 - It asks only for the permissions it uses; the served manifest asks for nothing more than the file. A tool that contacts services names them in `declaresHosts` (and says `declaresSourceHosts` when it contacts the sites in the files' sources).
 - It installs and fetches nothing to run: a package is complete; something missing is answered `unavailable` with `needs` on the handshake (manifest §4, distribution §9).
-- A tool in Docker cannot call `rl`: it works on what the app sends.
+- A tool in Docker cannot call `smidja`: it works on what the app sends.
 
 ### Code
 
@@ -32,7 +32,7 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 
 ### Releases
 
-- A package is made by `task pack` (`rl extension pack`) into `dist/`, which git ignores. The signing key stays outside the repository (README, Signing); never commit a key.
+- A package is made by `task pack` (`smidja extension pack`) into `dist/`, which git ignores. The signing key stays outside the repository (README, Signing); never commit a key.
 - `run.image` is pinned by digest; the placeholder digest stays until the image is built and pushed. `publish` leaves such an extension out.
 
 ### Publishing

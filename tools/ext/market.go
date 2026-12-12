@@ -14,7 +14,7 @@ import (
 )
 
 // The files of market/ and the keys: publisher.pub holds the publisher's
-// public keys, one in base64 a line, # for a comment (rl extension keygen
+// public keys, one in base64 a line, # for a comment (smidja extension keygen
 // writes <key>.pub so); static.json is marketplace static's configuration, whose one
 // publisher gets those keys when publish runs.
 
@@ -43,7 +43,7 @@ func readPublicKeys(path string) ([]string, error) {
 	return keys, nil
 }
 
-// readSigningKey reads a key file rl extension keygen wrote: the private
+// readSigningKey reads a key file smidja extension keygen wrote: the private
 // key's seed in base64.
 func readSigningKey(path string) (ed25519.PrivateKey, error) {
 	raw, err := os.ReadFile(path)
@@ -94,8 +94,8 @@ func writeSourceKey(dir string, priv ed25519.PrivateKey) (string, error) {
 // The checks publish runs, as the marketplace names a publisher's checks
 // (its decision 0015).
 const (
-	checkProduct     = "product-check" // rl extension check: the folder as smidja explorer checks it
-	checkConformance = "conformance"   // rl extension check against the running tool
+	checkProduct     = "product-check" // smidja extension check: the folder as smidja explorer checks it
+	checkConformance = "conformance"   // smidja extension check against the running tool
 )
 
 // releaseChecks are the checks publish ran on one release, as the static

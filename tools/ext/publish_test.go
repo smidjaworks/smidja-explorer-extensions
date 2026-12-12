@@ -15,7 +15,7 @@ import (
 	"testing"
 )
 
-// fakeTools stands for rl, mkt and marketplace: it records each call and does what the
+// fakeTools stands for smidja, mkt and marketplace: it records each call and does what the
 // real one leaves behind, so publish's steps run without a key of the
 // owner's, the other repositories or the network.
 type fakeTools struct {
@@ -28,9 +28,9 @@ type fakeTools struct {
 func (f *fakeTools) run(_, name string, args ...string) error {
 	f.calls = append(f.calls, name+" "+args[0])
 	switch {
-	case name == "rl" && args[1] == "check":
+	case name == "smidja" && args[1] == "check":
 		return nil
-	case name == "rl":
+	case name == "smidja":
 		return os.WriteFile(flagValue(args, "--out"), []byte("package"), 0o644)
 	case args[0] == "static":
 		return f.static(args)
@@ -112,7 +112,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	f := &fakeTools{t: t, pub: pubText}
 	write(t, filepath.Join(root, "extensions", "ready", "go.mod"), "module smidja.app/extensions/ready\n")
 	live := func(string, extension) error { f.calls = append(f.calls, "live"); return nil }
-	return publishing{r: repo{root: root}, run: f.run, rl: tool{argv: []string{"rl"}},
+	return publishing{r: repo{root: root}, run: f.run, smidja: tool{argv: []string{"smidja"}},
 		mkt: tool{argv: []string{"mkt"}}, market: tool{argv: []string{"marketplace"}}, key: key, base: defaultBase, liveFn: live}, f
 }
 
@@ -121,7 +121,7 @@ func TestPublish(t *testing.T) {
 	if err := p.publish(); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"rl extension", "rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+	if want := []string{"smidja extension", "smidja extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
 		t.Errorf("calls %q, want %q", f.calls, want)
 	}
 	if want := []string{checkProduct}; !slices.Equal(f.ran, want) {
@@ -139,7 +139,7 @@ func TestPublishLive(t *testing.T) {
 	if err := p.publish(); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"rl extension", "live", "rl extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
+	if want := []string{"smidja extension", "live", "smidja extension", "marketplace static", "mkt catalog"}; !slices.Equal(f.calls, want) {
 		t.Errorf("calls %q, want %q", f.calls, want)
 	}
 	if want := []string{checkProduct, checkConformance}; !slices.Equal(f.ran, want) {

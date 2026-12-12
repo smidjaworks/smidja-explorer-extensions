@@ -1,13 +1,13 @@
 // Command ext is the repository's one entry point for all its extensions,
 // run from the root (go run ./tools/ext, or the Taskfile's tasks): list
 // them, test, vet, lint and format every Go module, build each Docker image, run
-// smidja explorer's conformance check (rl extension check) against each,
-// pack and sign each (rl extension pack), publish them all as a static
+// smidja explorer's conformance check (smidja extension check) against each,
+// pack and sign each (smidja extension pack), publish them all as a static
 // marketplace source (marketplace static) and commit that to the gh-pages branch,
 // and make a new one from the template.
 //
 // main.go is the commands; repo.go the repository's extensions and
-// modules; gotools.go go test, go vet and golangci-lint; rl.go the check
+// modules; gotools.go go test, go vet and golangci-lint; smidja.go the check
 // and the package; live.go a Go extension started here for the check;
 // image.go docker build; publish.go the static source's steps, market.go
 // market/'s files and the keys, verify.go the source read back and its
@@ -31,11 +31,11 @@ const usage = `ext <command> [flags] [id...]
   fmt [id...]                golangci-lint fmt ./... (gofmt, goimports)
   image [id...]              docker build of each extension whose runtime is docker
   check [-live] [-address A -key K] [id...]
-                             rl extension check on each folder; -live also builds
+                             smidja extension check on each folder; -live also builds
                              a Go extension, starts it on loopback with a fresh key
                              and runs the conformance check against it; -address
                              checks one tool run by hand
-  pack [-key FILE] [id...]   rl extension pack into dist/, signed with FILE or
+  pack [-key FILE] [id...]   smidja extension pack into dist/, signed with FILE or
                              SMIDJA_SIGNING_KEY (a key file outside the repository)
   publish [-key FILE] [-base PATH]
                              every extension packed and signed into dist/packages,
@@ -46,7 +46,7 @@ const usage = `ext <command> [flags] [id...]
   pages                      dist/site committed as the local branch gh-pages (never pushed)
   new <id>                   extensions/<id> from templates/go-docker
 
-rl is $RL, else rl on PATH, else ../file-explorer/bin/rl beside this repository.
+smidja is $SMIDJA, else smidja on PATH, else ../file-explorer/bin/smidja beside this repository.
 mkt is $MKT, else mkt on PATH, else go run ./smidja-marketplace-cli/cmd/mkt in
 ../smidja-marketplace; marketplace likewise ($MARKETPLACE, PATH, or
 ./smidja-marketplace/cmd/marketplace there).`
