@@ -19,9 +19,9 @@ import (
 const readyWithin = 15 * time.Second
 
 // checkLive builds the extension's program (cmd/<id>), starts it on
-// loopback with a fresh key, runs rl extension check against the folder
+// loopback with a fresh key, runs smidja extension check against the folder
 // and the address, and stops it.
-func (r repo) checkLive(rl string, e extension) error {
+func (r repo) checkLive(smidja string, e extension) error {
 	tmp, err := os.MkdirTemp("", "ext-check-")
 	if err != nil {
 		return err
@@ -39,7 +39,7 @@ func (r repo) checkLive(rl string, e extension) error {
 		return err
 	}
 	defer stop()
-	return command(r.root, rl, "extension", "check", e.Dir, "--address", address, "--key", key)
+	return command(r.root, smidja, "extension", "check", e.Dir, "--address", address, "--key", key)
 }
 
 // start runs the program on a free loopback port with a fresh key and

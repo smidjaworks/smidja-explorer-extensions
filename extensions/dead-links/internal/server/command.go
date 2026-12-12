@@ -26,7 +26,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, req protocol.Re
 		return
 	case data.Files == nil:
 		// A folder's files come from the app, in batches: a container
-		// cannot run rl.
+		// cannot run smidja.
 		s.fail(w, protocol.CodeInvalid, s.Texts.Get(lang, "error.nofiles"))
 		return
 	}

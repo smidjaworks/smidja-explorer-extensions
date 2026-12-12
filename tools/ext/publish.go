@@ -16,7 +16,7 @@ import (
 // static marketplace source (the marketplace's marketplace static, its
 // decision 0007) into dist/site/, then reads it back as smidja explorer does
 // (mkt catalog -static) from a server on loopback. The checks it ran on each
-// release (rl extension check, and with -live the conformance check) go
+// release (smidja extension check, and with -live the conformance check) go
 // into the source's configuration, which lists them as the publisher's
 // (the marketplace's decision 0015); README.md and CHANGELOG.md travel in
 // the package, where the marketplace reads them.
@@ -49,13 +49,13 @@ type tool struct {
 type publishing struct {
 	r      repo
 	run    runner
-	rl     tool
+	smidja tool
 	mkt    tool
 	market tool // the marketplace's server binary, for marketplace static
 	key    string
 	base   string
-	live   bool                               // run the conformance check on each Go extension
-	liveFn func(rl string, e extension) error // the conformance check; the tests fake it
+	live   bool                                   // run the conformance check on each Go extension
+	liveFn func(smidja string, e extension) error // the conformance check; the tests fake it
 }
 
 func (r repo) publishCommand(args []string) error {
@@ -71,7 +71,7 @@ func (r repo) publishCommand(args []string) error {
 	if len(ids) > 0 {
 		return errors.New("publish takes no ids: the source lists every extension")
 	}
-	rl, err := r.rlPath()
+	smidja, err := r.smidjaPath()
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func (r repo) publishCommand(args []string) error {
 	if p.market, err = r.marketplaceTool("MARKETPLACE", "marketplace", "smidja-marketplace"); err != nil {
 		return err
 	}
-	p.rl = tool{argv: []string{rl}}
+	p.smidja = tool{argv: []string{smidja}}
 	return p.publish()
 }
 
@@ -185,7 +185,7 @@ func (p publishing) packAll(dir string) ([]releaseChecks, error) {
 			return nil, fmt.Errorf("%s: %w", e.ID, err)
 		}
 		fmt.Printf("== pack: %s\n", e.ID)
-		if err := p.rl.call(p.run, p.r.root, packArgs(e, dir, p.key)...); err != nil {
+		if err := p.smidja.call(p.run, p.r.root, packArgs(e, dir, p.key)...); err != nil {
 			return nil, fmt.Errorf("%s: %w", e.ID, err)
 		}
 		ran = append(ran, checks)
@@ -196,20 +196,20 @@ func (p publishing) packAll(dir string) ([]releaseChecks, error) {
 	return ran, nil
 }
 
-// checkOne runs smidja explorer's check of the folder (rl extension check)
+// checkOne runs smidja explorer's check of the folder (smidja extension check)
 // and, with -live, the conformance check against the running tool; a
 // failure stops the publish. It gives what ran.
 func (p publishing) checkOne(e extension) (releaseChecks, error) {
 	c := releaseChecks{Kind: "extension", Name: e.Manifest.Publisher.ID + "." + e.ID, Version: e.Manifest.Version}
 	fmt.Printf("== check: %s\n", e.ID)
-	if err := p.rl.call(p.run, p.r.root, "extension", "check", e.Dir); err != nil {
+	if err := p.smidja.call(p.run, p.r.root, "extension", "check", e.Dir); err != nil {
 		return c, err
 	}
 	c.Ran = append(c.Ran, checkProduct)
 	switch {
 	case p.live && e.isGo():
 		fmt.Printf("== conformance: %s\n", e.ID)
-		if err := p.liveFn(p.rl.argv[0], e); err != nil {
+		if err := p.liveFn(p.smidja.argv[0], e); err != nil {
 			return c, err
 		}
 		c.Ran = append(c.Ran, checkConformance)

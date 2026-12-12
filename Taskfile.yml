@@ -26,10 +26,10 @@ tasks:
     desc: docker build of each docker extension's image (Docker's engine running)
     cmds: ["go run ./tools/ext image {{.CLI_ARGS}}"]
   check:
-    desc: smidja explorer's rl extension check on each; -- -live starts each Go extension and runs the conformance check
+    desc: smidja extension check (smidja explorer's command line) on each; -- -live starts each Go extension and runs the conformance check
     cmds: ["go run ./tools/ext check {{.CLI_ARGS}}"]
   pack:
-    desc: rl extension pack of each into dist/; -- -key <file>, or SMIDJA_SIGNING_KEY, signs them
+    desc: smidja extension pack of each into dist/; -- -key <file>, or SMIDJA_SIGNING_KEY, signs them
     cmds: ["go run ./tools/ext pack {{.CLI_ARGS}}"]
   publish:
     desc: Every extension packed and signed, then the static marketplace source in dist/site, read back; -- -key <file>, or SMIDJA_SIGNING_KEY

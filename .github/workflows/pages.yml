@@ -1,6 +1,6 @@
 # The static marketplace source on GitHub Pages: is it there, and is it
 # fresh? It is built and signed on the owner's computer (README,
-# Publishing): the tools that build it, smidja explorer's rl and the
+# Publishing): the tools that build it, smidja (smidja explorer's command line) and the
 # marketplace's mkt, are not reachable from this repository's Actions, and
 # the signing key never leaves the owner's computer. This workflow only
 # reads what is published: it fails, and GitHub mails the owner, when the
