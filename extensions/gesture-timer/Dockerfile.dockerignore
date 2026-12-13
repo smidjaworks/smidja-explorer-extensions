@@ -1,0 +1,9 @@
+# The build context is the repository's root; this file is read beside the
+# Dockerfile (BuildKit's <Dockerfile>.dockerignore).
+*
+!kit/
+!extensions/gesture-timer/
+**/*_test.go
+kit/exttest/
+extensions/gesture-timer/Dockerfile*
+extensions/gesture-timer/README.md
