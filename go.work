@@ -2,6 +2,7 @@ go 1.27
 
 use (
 	./extensions/dead-links
+	./extensions/gesture-timer
 	./kit
 	./templates/go-docker
 	./tools

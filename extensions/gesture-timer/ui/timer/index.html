@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gesture drawing timer</title>
+<!-- The canvas component of the gesture-timer extension. smidja explorer serves this folder at
+     /ext/gesture-timer/component/timer/ inside a closed frame with no network, and puts its design
+     system's tokens (--bg, --panel, --text, --space-*, ...) before this style. Everything comes
+     through the bridge: the pictures of the search (library.read) and each one's preview
+     (file.preview) from the app. The session and the words come as the block's data. -->
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; font: var(--type-body, 13px/20px system-ui); color: var(--text, #151515); background: var(--panel, #fff); }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--raised, #f2f2f2); }
+  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; cursor: pointer; }
+  .stage.has img { display: block; }
+  .stage.has #note { display: none; }
+  #note { color: var(--mute, #5a5a5a); padding: var(--space-4, 16px); text-align: center; }
+  #note.err { color: var(--danger, #b3261e); }
+  .time { height: 3px; background: var(--line, #c4c4c4); }
+  .time i { display: block; height: 100%; width: 0; background: var(--accent, #151515); }
+  .bar { display: flex; gap: var(--space-2, 8px); align-items: center; padding: var(--space-2, 8px) var(--space-3, 12px); }
+  .bar .grow { flex: 1; color: var(--mute, #5a5a5a); }
+  #left { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4ch; text-align: right; }
+  button { font: inherit; padding: 4px 12px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--line, #c4c4c4); background: var(--panel, #fff); color: inherit; }
+  button:disabled { opacity: .5; }
+  button.primary { background: var(--accent, #151515); color: var(--on-accent, #fff); border-color: transparent; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><img id="picture" alt=""><p id="note"></p></div>
+<div class="time"><i id="gone"></i></div>
+<div class="bar">
+  <button class="primary" id="pause" disabled></button>
+  <button id="skip" disabled></button>
+  <button id="stop" disabled></button>
+  <span class="grow" id="at"></span>
+  <span id="left"></span>
+</div>
+<script>
+{
+  // ---- The bridge (smidja-extensions' docs/core/canvas.md §3) ----------------------------------
+  const waiting = new Map();
+  let next = 1;
+  const handlers = {};
+  function ask(type, body, id = next++) {
+    parent.postMessage({ type, id, ...body }, "*");
+    return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+  }
+  const smidja = {
+    call: (op, args) => ask("call", { op, args }),
+    action: (id, values) => ask("action", { values }, id),
+    open: (ref) => parent.postMessage({ type: "open", ref }, "*"),
+    toast: (text) => parent.postMessage({ type: "toast", text }, "*"),
+    on: (event, fn) => { handlers[event] = fn; },
+  };
+  addEventListener("message", (e) => {
+    if (e.source !== parent) return;
+    const m = e.data;
+    if (m.type === "reply" && waiting.has(m.id)) {
+      const w = waiting.get(m.id);
+      waiting.delete(m.id);
+      m.error ? w.reject(new Error(m.error)) : w.resolve(m.value);
+    } else if (handlers[m.type]) {
+      handlers[m.type](m.data ?? m.mode);
+    }
+  });
+
+  // ---- The timer -------------------------------------------------------------------------------
+  const el = (id) => document.getElementById(id);
+  const stage = el("stage"), picture = el("picture"), note = el("note");
+  let words = {}, files = [], shown = [], at = -1, each = 60, left = 0, paused = false, ticking = null, url = null, over = false;
+
+  const say = (key, values = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
+
+  function tell(text, failed = false) {
+    stage.classList.remove("has");
+    note.className = failed ? "err" : "";
+    note.textContent = text;
+  }
+
+  function draw() {
+    const m = Math.floor(left / 60), s = String(left % 60).padStart(2, "0");
+    el("left").textContent = at < 0 || over ? "" : `${m}:${s}`;
+    el("gone").style.width = at < 0 || over ? "0" : `${100 - (left / each) * 100}%`;
+    el("at").textContent = at < 0 || over ? "" : `${say("of", { at: at + 1, count: files.length })}. ${say("keys")}`;
+    el("pause").textContent = say(paused ? "resume" : "pause");
+    for (const id of ["pause", "skip", "stop"]) el(id).disabled = at < 0 || over;
+  }
+
+  async function show(i) {
+    clearInterval(ticking);
+    if (i >= files.length) return end();
+    at = i;
+    left = each;
+    draw();
+    try {
+      const blob = await smidja.call("file.preview", { ref: files[i].ref });
+      if (at !== i || over) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      picture.src = url;
+      picture.alt = files[i].name;
+      picture.title = say("open");
+      stage.classList.add("has");
+      shown.push(files[i].ref);
+    } catch (err) {
+      if (at !== i || over) return;
+      if (err.message === "denied") { over = true; draw(); return tell(say("denied"), true); }
+      return show(i + 1); // a picture the app does not give is passed over
+    }
+    ticking = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    if (paused) return;
+    left -= 1;
+    draw();
+    if (left <= 0) show(at + 1);
+  }
+
+  function end() {
+    if (over) return;
+    over = true;
+    clearInterval(ticking);
+    draw();
+    const minutes = Math.max(1, Math.round((shown.length * each) / 60));
+    if (shown.length > 0) smidja.toast(say("toast", { count: shown.length, minutes }));
+    smidja.action("done", { refs: shown }).catch(() => undefined); // its reply is the view of the pictures drawn
+  }
+
+  // find reads the search a page at a time (the app gives at most 100 a call) until it has
+  // count pictures or the results run out.
+  async function find(query, count) {
+    const out = [];
+    for (let offset = 0; out.length < count; ) {
+      const limit = Math.min(count - out.length, 100);
+      const found = await smidja.call("search", { query, offset, limit });
+      const page = found?.files ?? [];
+      out.push(...page.filter((f) => Number.isInteger(f?.ref)).slice(0, count - out.length));
+      offset += page.length;
+      if (page.length < limit || (Number.isInteger(found?.total) && offset >= found.total)) break;
+    }
+    return out;
+  }
+
+  async function start(data) {
+    words = data?.words ?? {};
+    each = data?.each ?? 60;
+    el("skip").textContent = say("skip");
+    el("stop").textContent = say("stop");
+    draw();
+    tell(say("loading"));
+    try {
+      files = await find(`${data?.search ?? ""} kind:image`.trim(), data?.count ?? 20);
+      if (files.length === 0) return tell(say("none"));
+      show(0);
+    } catch (err) {
+      tell(err.message === "denied" ? say("denied") : say("failed", { why: err.message }), true);
+    }
+  }
+
+  el("pause").addEventListener("click", () => { paused = !paused; draw(); });
+  el("skip").addEventListener("click", () => show(at + 1));
+  el("stop").addEventListener("click", end);
+  picture.addEventListener("click", () => at >= 0 && smidja.open(files[at].ref));
+  addEventListener("keydown", (e) => {
+    if (at < 0 || over) return;
+    if (e.key === " ") { e.preventDefault(); paused = !paused; draw(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1); }
+  });
+
+  let started = false;
+  smidja.on("data", (data) => { if (!started) { started = true; start(data); } });
+}
+</script>
+</body>
+</html>

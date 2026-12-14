@@ -7,6 +7,7 @@ Extensions of smidja explorer, the smidja family's file explorer and reference-i
 | Id | Extension | What it does | Runtime | Status |
 |---|---|---|---|---|
 | [dead-links](extensions/dead-links) | Dead link checker | Checks the addresses the pictures were saved from and tags the pictures whose page is gone with `dead link` | Docker, Go | 0.1.0, milestone M1; the image not yet published |
+| [gesture-timer](extensions/gesture-timer) | Gesture drawing timer | Shows pictures from a search one after another for 30 seconds to 5 minutes, in a tool tab with a timer of its own (a canvas component) | Docker, Go | 0.1.0, milestone M5; the image not yet published; not yet run in the app |
 
 ## The layout
 
