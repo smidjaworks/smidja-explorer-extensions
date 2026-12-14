@@ -46,7 +46,7 @@ const usage = `ext <command> [flags] [id...]
   pages                      dist/site committed as the local branch gh-pages (never pushed)
   new <id>                   extensions/<id> from templates/go-docker
 
-smidja is $SMIDJA, else smidja on PATH, else ../file-explorer/bin/smidja beside this repository.
+smidja is $SMIDJA, else smidja on PATH, else ../smidja-explorer/bin/smidja beside this repository.
 mkt is $MKT, else mkt on PATH, else go run ./smidja-marketplace-cli/cmd/mkt in
 ../smidja-marketplace; marketplace likewise ($MARKETPLACE, PATH, or
 ./smidja-marketplace/cmd/marketplace there).`

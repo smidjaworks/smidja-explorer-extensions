@@ -56,7 +56,7 @@ task pages                        dist/site committed as the local branch gh-pag
 task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
 ```
 
-`check`, `pack` and `publish` run `smidja`, smidja explorer's command line: `$SMIDJA`, else `smidja` on `PATH`, else `../file-explorer/bin/smidja` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it. `publish` also runs the marketplace's `mkt` and its server's `marketplace static`: `$MKT` and `$MARKETPLACE`, else `mkt` and `marketplace` on `PATH`, else `go run ./smidja-marketplace-cli/cmd/mkt` and `go run ./smidja-marketplace/cmd/marketplace` in `../smidja-marketplace`.
+`check`, `pack` and `publish` run `smidja`, smidja explorer's command line: `$SMIDJA`, else `smidja` on `PATH`, else `../smidja-explorer/bin/smidja` (built by `wails3 build` there). The tests' schema checks read `../smidja-extensions/schema/explorer-1.json` (or `SMIDJA_SCHEMA`) and skip with a message without it. `publish` also runs the marketplace's `mkt` and its server's `marketplace static`: `$MKT` and `$MARKETPLACE`, else `mkt` and `marketplace` on `PATH`, else `go run ./smidja-marketplace-cli/cmd/mkt` and `go run ./smidja-marketplace/cmd/marketplace` in `../smidja-marketplace`.
 
 ### Signing
 

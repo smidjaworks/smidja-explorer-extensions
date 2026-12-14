@@ -10,7 +10,7 @@ import (
 )
 
 // smidjaPath finds smidja, smidja explorer's command line: $SMIDJA, else
-// smidja on PATH, else the one built in ../file-explorer/bin beside this
+// smidja on PATH, else the one built in ../smidja-explorer/bin beside this
 // repository.
 func (r repo) smidjaPath() (string, error) {
 	if p := os.Getenv("SMIDJA"); p != "" {
@@ -19,7 +19,7 @@ func (r repo) smidjaPath() (string, error) {
 	if p, err := exec.LookPath("smidja"); err == nil {
 		return p, nil
 	}
-	if p, err := exec.LookPath(filepath.Join(filepath.Dir(r.root), "file-explorer", "bin", "smidja")); err == nil {
+	if p, err := exec.LookPath(filepath.Join(filepath.Dir(r.root), "smidja-explorer", "bin", "smidja")); err == nil {
 		return p, nil
 	}
 	return "", errors.New("smidja not found: set SMIDJA, put smidja on PATH, or build smidja explorer beside this repository (wails3 build)")

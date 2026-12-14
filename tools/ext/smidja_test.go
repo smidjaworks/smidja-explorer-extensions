@@ -27,7 +27,7 @@ func program(t *testing.T, dir, name string) string {
 func TestSmidjaPath(t *testing.T) {
 	beside, onPath := t.TempDir(), t.TempDir()
 	r := repo{root: filepath.Join(beside, "smidja-explorer-extensions")}
-	bin := filepath.Join(beside, "file-explorer", "bin")
+	bin := filepath.Join(beside, "smidja-explorer", "bin")
 	t.Setenv("RL", program(t, t.TempDir(), "rl"))
 	program(t, onPath, "rl")
 	program(t, bin, "rl")
