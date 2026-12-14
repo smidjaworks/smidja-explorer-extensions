@@ -129,6 +129,21 @@
     smidja.action("done", { refs: shown }).catch(() => undefined); // its reply is the view of the pictures drawn
   }
 
+  // find reads the search a page at a time (the app gives at most 100 a call) until it has
+  // count pictures or the results run out.
+  async function find(query, count) {
+    const out = [];
+    for (let offset = 0; out.length < count; ) {
+      const limit = Math.min(count - out.length, 100);
+      const found = await smidja.call("search", { query, offset, limit });
+      const page = found?.files ?? [];
+      out.push(...page.filter((f) => Number.isInteger(f?.ref)).slice(0, count - out.length));
+      offset += page.length;
+      if (page.length < limit || (Number.isInteger(found?.total) && offset >= found.total)) break;
+    }
+    return out;
+  }
+
   async function start(data) {
     words = data?.words ?? {};
     each = data?.each ?? 60;
@@ -137,8 +152,7 @@
     draw();
     tell(say("loading"));
     try {
-      const found = await smidja.call("search", { query: `${data?.search ?? ""} kind:image`.trim(), limit: Math.min(data?.count ?? 20, 100) });
-      files = (found?.files ?? []).filter((f) => Number.isInteger(f?.ref));
+      files = await find(`${data?.search ?? ""} kind:image`.trim(), data?.count ?? 20);
       if (files.length === 0) return tell(say("none"));
       show(0);
     } catch (err) {
