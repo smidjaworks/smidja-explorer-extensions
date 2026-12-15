@@ -20,5 +20,5 @@
   ],
   "concurrency": 1,
   "checksKey": true,
-  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/gesture-timer:0.1.1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
+  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/gesture-timer:0.1.1@sha256:595f96505d65bfa99a32bc9f052452e2c0874a5be0cd23a44003d355159ee015", "port": 8080, "idleAfterMinutes": 10 }
 }
