@@ -1,0 +1,195 @@
+{
+ "format": 1,
+ "product": "explorer",
+ "serial": 1797319956,
+ "generated": "2026-12-15T07:32:36Z",
+ "expires": "2027-01-14T07:32:36Z",
+ "kind": "extension",
+ "items": [
+  {
+   "name": "smidja.dead-links",
+   "publisher": {
+    "id": "smidja",
+    "name": "smidja"
+   },
+   "versions": [
+    {
+     "version": "0.1.0",
+     "url": "/smidja-explorer-extensions/v1/packages/86/8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc.smidja-extension",
+     "sha256": "8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc",
+     "size": 35945,
+     "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
+     "level": "signed",
+     "published": "2026-12-15T07:32:36Z",
+     "title": {
+      "cs": "Kontrola mrtvých odkazů",
+      "en": "Dead link checker"
+     },
+     "about": {
+      "cs": "Zkontroluje adresy, odkud jsou vaše obrázky uložené, a označí obrázky, jejichž stránka už neexistuje, abyste si stihli najít jinou kopii. Kontaktuje weby uvedené ve zdrojích obrázků.",
+      "en": "Checks the addresses your pictures were saved from and tags the pictures whose page is gone, so you can find another copy while you still can. It contacts the sites named in the pictures' sources."
+     },
+     "icon": "link",
+     "iconUrl": "/smidja-explorer-extensions/v1/icons/51/510fd82ad62650be9e801e63141380ab406fe65f76a5ac54a84bfa6176b3a16b.svg",
+     "iconSha256": "510fd82ad62650be9e801e63141380ab406fe65f76a5ac54a84bfa6176b3a16b",
+     "license": "MIT",
+     "attributes": {
+      "protocol": [
+       1
+      ],
+      "profile": [
+       1
+      ],
+      "hooks": [
+       "files.command",
+       "action"
+      ],
+      "permissions": [
+       "file.facts",
+       "file.sources",
+       "tags.add",
+       "ui.command"
+      ],
+      "hosts": [],
+      "run": {
+       "runtime": "docker"
+      }
+     },
+     "image": {
+      "ref": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+      "platforms": [
+       {
+        "platform": "linux/amd64",
+        "size": 3907480
+       }
+      ]
+     },
+     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/42/42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6.md",
+     "readmeSha256": "42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6",
+     "readmeSize": 3959,
+     "notes": "The first version (milestone M1).\n\n- Check links, on a folder or on picked files: every address of the pictures' sources is asked whether it is still there, four at a time and two at most on one host.\n- A picture whose page is gone (404, 410, a site that does not resolve, a refused connection) is tagged `dead link`; a server error or a timeout is never counted as dead.\n- A toast at the end of a run with the counts of the whole run.",
+     "checks": [
+      {
+       "id": "image",
+       "by": "source"
+      },
+      {
+       "id": "manifest",
+       "by": "source"
+      },
+      {
+       "id": "package",
+       "by": "source"
+      },
+      {
+       "id": "signature",
+       "by": "source"
+      },
+      {
+       "id": "conformance",
+       "by": "publisher"
+      },
+      {
+       "id": "product-check",
+       "by": "publisher"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "smidja.gesture-timer",
+   "publisher": {
+    "id": "smidja",
+    "name": "smidja"
+   },
+   "versions": [
+    {
+     "version": "0.1.0",
+     "url": "/smidja-explorer-extensions/v1/packages/22/22501ac886723e2b7408e6892dc3bc3b42324b37c89896297583e21e32753b24.smidja-extension",
+     "sha256": "22501ac886723e2b7408e6892dc3bc3b42324b37c89896297583e21e32753b24",
+     "size": 17234,
+     "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
+     "level": "signed",
+     "published": "2026-12-15T07:32:36Z",
+     "title": {
+      "cs": "Časovač kresby gest",
+      "en": "Gesture drawing timer"
+     },
+     "about": {
+      "cs": "Ukazuje obrázky z hledání jeden po druhém na 30 sekund, 1, 2 nebo 5 minut, pro kresbu gest.",
+      "en": "Shows pictures from a search one after another for 30 seconds, 1, 2 or 5 minutes, for gesture drawing."
+     },
+     "icon": "timer",
+     "iconUrl": "/smidja-explorer-extensions/v1/icons/7d/7d51504b93a6cd4c673026b91ca583fbd4db8fe518d2fc8d94821e64b10d6557.svg",
+     "iconSha256": "7d51504b93a6cd4c673026b91ca583fbd4db8fe518d2fc8d94821e64b10d6557",
+     "license": "MIT",
+     "attributes": {
+      "protocol": [
+       1
+      ],
+      "profile": [
+       1
+      ],
+      "hooks": [
+       "view",
+       "action"
+      ],
+      "permissions": [
+       "library.read",
+       "file.preview",
+       "ui.tab"
+      ],
+      "hosts": [],
+      "run": {
+       "runtime": "docker"
+      }
+     },
+     "image": {
+      "ref": "ghcr.io/smidjaworks/gesture-timer:0.1.0@sha256:ac8ac330faa9c40b2deef62acc74feb5a51ebacb3488175efe22a4cc227efece",
+      "platforms": [
+       {
+        "platform": "linux/amd64",
+        "size": 3653634
+       }
+      ]
+     },
+     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/5e/5ec791fa7118fcbeb707977998e765e23f310d829bc0bdd04454e0f2e99f7bf2.md",
+     "readmeSha256": "5ec791fa7118fcbeb707977998e765e23f310d829bc0bdd04454e0f2e99f7bf2",
+     "readmeSize": 3516,
+     "notes": "The first version: a tool tab, Gesture drawing, with the session's settings (a search, 30 seconds to 5 minutes a picture, up to 200 pictures) and a timer of its own that shows each picture, counts down, pauses and skips, and lists the pictures drawn at the end.",
+     "checks": [
+      {
+       "id": "image",
+       "by": "source"
+      },
+      {
+       "id": "manifest",
+       "by": "source"
+      },
+      {
+       "id": "package",
+       "by": "source"
+      },
+      {
+       "id": "signature",
+       "by": "source"
+      },
+      {
+       "id": "conformance",
+       "by": "publisher"
+      },
+      {
+       "id": "product-check",
+       "by": "publisher"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "revoked": {
+  "versions": [],
+  "keys": []
+ }
+}

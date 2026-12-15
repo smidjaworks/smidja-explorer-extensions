@@ -1,0 +1,171 @@
+{
+ "kind": "extension",
+ "name": "smidja.dead-links",
+ "publisher": {
+  "id": "smidja",
+  "name": "smidja",
+  "level": "signed",
+  "identities": [],
+  "created": "2026-12-15T07:32:36Z",
+  "items": 2,
+  "reviewedVersions": 0
+ },
+ "releases": [
+  {
+   "kind": "extension",
+   "name": "smidja.dead-links",
+   "publisher": "smidja",
+   "version": "0.1.0",
+   "sha256": "8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc",
+   "size": 35945,
+   "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
+   "submitted": "2026-12-15T07:32:36Z",
+   "targets": [
+    {
+     "product": "explorer",
+     "title": {
+      "cs": "Kontrola mrtvých odkazů",
+      "en": "Dead link checker"
+     },
+     "about": {
+      "cs": "Zkontroluje adresy, odkud jsou vaše obrázky uložené, a označí obrázky, jejichž stránka už neexistuje, abyste si stihli najít jinou kopii. Kontaktuje weby uvedené ve zdrojích obrázků.",
+      "en": "Checks the addresses your pictures were saved from and tags the pictures whose page is gone, so you can find another copy while you still can. It contacts the sites named in the pictures' sources."
+     },
+     "icon": "link",
+     "iconFile": {
+      "sha256": "510fd82ad62650be9e801e63141380ab406fe65f76a5ac54a84bfa6176b3a16b",
+      "type": "image/svg+xml",
+      "size": 541
+     },
+     "license": "MIT",
+     "image": {
+      "ref": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+      "platforms": [
+       {
+        "platform": "linux/amd64",
+        "size": 3907480
+       }
+      ],
+      "checked": "2026-12-15T07:32:36Z"
+     },
+     "attributes": {
+      "protocol": [
+       1
+      ],
+      "profile": [
+       1
+      ],
+      "hooks": [
+       "files.command",
+       "action"
+      ],
+      "permissions": [
+       "file.facts",
+       "file.sources",
+       "tags.add",
+       "ui.command"
+      ],
+      "hosts": [],
+      "run": {
+       "runtime": "docker"
+      }
+     },
+     "manifest": {
+      "$schema": "https://smidja.app/schema/extensions/explorer-1.json",
+      "protocol": [
+       1
+      ],
+      "app": "explorer",
+      "profile": [
+       1
+      ],
+      "id": "dead-links",
+      "version": "0.1.0",
+      "name": "%name%",
+      "about": "%about%",
+      "icon": {
+       "file": "icon.svg",
+       "fallback": "link"
+      },
+      "publisher": {
+       "id": "smidja",
+       "name": "smidja"
+      },
+      "license": "MIT",
+      "permissions": [
+       "file.facts",
+       "file.sources",
+       "tags.add",
+       "ui.command"
+      ],
+      "declaresSourceHosts": true,
+      "tags": [
+       {
+        "name": "dead link",
+        "kind": "meta"
+       }
+      ],
+      "hooks": [
+       "files.command",
+       "action"
+      ],
+      "commands": [
+       {
+        "id": "check-links",
+        "scope": "folder",
+        "label": "%command.check-links%",
+        "max": 100
+       },
+       {
+        "id": "check-links-files",
+        "scope": "files",
+        "label": "%command.check-links%",
+        "max": 100
+       }
+      ],
+      "concurrency": 1,
+      "checksKey": true,
+      "run": {
+       "runtime": "docker",
+       "image": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+       "port": 8080,
+       "idleAfterMinutes": 10
+      }
+     }
+    }
+   ],
+   "readme": {
+    "sha256": "42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6",
+    "size": 3959
+   },
+   "notes": "The first version (milestone M1).\n\n- Check links, on a folder or on picked files: every address of the pictures' sources is asked whether it is still there, four at a time and two at most on one host.\n- A picture whose page is gone (404, 410, a site that does not resolve, a refused connection) is tagged `dead link`; a server error or a timeout is never counted as dead.\n- A toast at the end of a run with the counts of the whole run.",
+   "checks": [
+    {
+     "id": "image",
+     "by": "source"
+    },
+    {
+     "id": "manifest",
+     "by": "source"
+    },
+    {
+     "id": "package",
+     "by": "source"
+    },
+    {
+     "id": "signature",
+     "by": "source"
+    },
+    {
+     "id": "conformance",
+     "by": "publisher"
+    },
+    {
+     "id": "product-check",
+     "by": "publisher"
+    }
+   ],
+   "level": "signed"
+  }
+ ]
+}
