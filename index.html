@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>smidja explorer extensions</title>
+<meta name="description" content="Small tools that add to smidja explorer, the Windows file explorer built around a library of reference images.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/landing.css">
+</head>
+<body>
+<a class="skip" href="#extensions">Skip to the extensions</a>
+<div class="page">
+  <header class="head">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28">smidja explorer extensions</a>
+    <nav aria-label="Page">
+      <a href="#extensions">Extensions</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/smidjaworks/smidja-explorer-extensions">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">More for your reference library.</h1>
+        <p class="lead">Small tools that add to smidja explorer, the Windows file explorer built around a library of reference images. Pick the ones you want.</p>
+        <p class="actions">
+          <a class="btn btn--main" href="#install">How to install</a>
+          <a class="btn" href="https://github.com/smidjaworks/smidja-explorer-extensions#make-your-own">Make your own</a>
+        </p>
+      </div>
+      <img class="hero__logo" src="assets/logo.svg" alt="" width="192" height="192">
+    </section>
+
+    <section class="part" id="extensions" aria-labelledby="extensions-title">
+      <h2 id="extensions-title">The extensions</h2>
+      <ul class="cards">
+        <li class="card">
+          <div class="card__head">
+            <img src="/smidja-explorer-extensions/v1/icons/51/510fd82ad62650be9e801e63141380ab406fe65f76a5ac54a84bfa6176b3a16b.svg" alt="" width="48" height="48">
+            <div>
+              <h3><a href="https://github.com/smidjaworks/smidja-explorer-extensions/tree/main/extensions/dead-links">Dead link checker</a></h3>
+              <p class="by">smidja · 0.1.0</p>
+            </div>
+          </div>
+          <p class="about">Checks the addresses your pictures were saved from and tags the pictures whose page is gone, so you can find another copy while you still can. It contacts the sites named in the pictures&#39; sources.</p>
+          <p class="card__foot">
+            <span class="stamp"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Signed</span>
+            <span class="by">Runs in Docker</span>
+          </p>
+        </li>
+        <li class="card">
+          <div class="card__head">
+            <img src="/smidja-explorer-extensions/v1/icons/7d/7d51504b93a6cd4c673026b91ca583fbd4db8fe518d2fc8d94821e64b10d6557.svg" alt="" width="48" height="48">
+            <div>
+              <h3><a href="https://github.com/smidjaworks/smidja-explorer-extensions/tree/main/extensions/gesture-timer">Gesture drawing timer</a></h3>
+              <p class="by">smidja · 0.1.0</p>
+            </div>
+          </div>
+          <p class="about">Shows pictures from a search one after another for 30 seconds, 1, 2 or 5 minutes, for gesture drawing.</p>
+          <p class="card__foot">
+            <span class="stamp"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Signed</span>
+            <span class="by">Runs in Docker</span>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="part" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install one</h2>
+      <p class="note">smidja explorer is in early development and has no public release yet. In the app:</p>
+      <ol class="steps">
+        <li><h3>Start Docker Desktop</h3><p>The extensions run in containers. The app downloads an extension's image the first time.</p></li>
+        <li><h3>Open Extensions</h3><p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> and choose Discover. These extensions are listed there already.</p></li>
+        <li><h3>Review and install</h3><p>The app shows what the extension asks for. Nothing runs until you press Install.</p></li>
+      </ol>
+    </section>
+
+    <section class="part" aria-labelledby="yours-title">
+      <h2 id="yours-title">Your library stays yours</h2>
+      <ul class="facts">
+        <li><h3>Files are never touched</h3><p>No extension here deletes, moves, renames or overwrites one.</p></li>
+        <li><h3>You choose what each is given</h3><p>Permissions are yours to grant, and to take back later.</p></li>
+        <li><h3>Signed releases</h3><p>The app checks every package against this publisher's key before it installs it.</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Free and open source, under the MIT licence.</p>
+    <p><a href="https://github.com/smidjaworks/smidja-explorer-extensions">Source code</a> <a href="v1/products/explorer/catalog.json">Catalogue</a></p>
+    <p class="key">Signing key <code>ed25519:gbgenea7vz72ozp3cc3lwkw6a4</code></p>
+  </footer>
+</div>
+</body>
+</html>
