@@ -9,8 +9,8 @@
   explorer built around a library of reference images. Pick the ones you want.
 </p>
 
-> **Early development.** Nothing is released yet: the marketplace source the app installs these
-> from is not online, and smidja explorer itself has no release. The dead link checker has run in
+> **Early development.** The extensions are published, but smidja explorer itself has no release
+> yet. The dead link checker has run in
 > the app; the gesture drawing timer passes its tests but has not been tried in the app yet.
 
 ## The extensions
@@ -46,11 +46,11 @@ from at the end. It contacts no service.
 
 You need smidja explorer and [Docker Desktop](https://docs.docker.com/get-docker/), running.
 
-Once the source is online, open **Extensions** in smidja explorer (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>),
+Open **Extensions** in smidja explorer (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>),
 find the extension under **Discover**, read what it asks for and install it. The app downloads its
 image the first time.
 
-Until then, build one from this repository; each extension's README has the steps:
+To build one from this repository instead, each extension's README has the steps:
 [dead link checker](extensions/dead-links/README.md#build-and-run),
 [gesture drawing timer](extensions/gesture-timer/README.md#build-and-run).
 
