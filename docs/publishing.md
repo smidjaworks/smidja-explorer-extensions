@@ -40,7 +40,7 @@ A Docker extension's image lives in GitHub's registry only, as `ghcr.io/smidjawo
 1. Once: `docker login ghcr.io` with a GitHub token that may write packages.
 2. Each version: `task image -- <id>`, then `docker push ghcr.io/smidjaworks/<id>:<version>`.
 3. The digest the push prints goes into `run.image` in `extension.json`: `ghcr.io/smidjaworks/<id>:<version>@sha256:<digest>`. Commit it.
-4. Once per image: make it public (GitHub › the organisation's Packages › the package › Package settings › Change visibility), so the app pulls it without signing in. A new image starts private, and a private one is left out of the catalogue.
+4. Once per image: make it public (GitHub › the organisation's Packages › the package › Package settings › Change visibility), so the app pulls it without signing in. A new image starts private, and `publish` refuses a private one. To leave an extension out on purpose, give `run.image` the placeholder digest (64 zeros).
 
 ## Each time
 
@@ -50,7 +50,7 @@ task pages
 git push origin gh-pages
 ```
 
-`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It checks each extension with `smidja extension check` (and, with `-live`, builds and starts each Go extension and runs the conformance check against it; a failure stops the publish), packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `marketplace static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. An extension whose image is not there or not public is left out of the catalogue too, with a line saying so: read the output, as the publish itself still succeeds, with no items if none is left. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
+`publish` refuses without the key, with no key in `publisher.pub`, or with a key that is not that one. It checks each extension with `smidja extension check` (and, with `-live`, builds and starts each Go extension and runs the conformance check against it; a failure stops the publish), packs and signs every extension into `dist/packages/` (one whose `run.image` still has the placeholder digest is left out), writes the source with `marketplace static` into `dist/site/`, refuses a file over 100 MB (GitHub Pages's cap per file; a larger package would go in a release instead), and reads the source back from a server on loopback with `mkt catalog -static`: the catalogue and the index, their signatures by the publisher's key, their expiry. An extension with a real digest whose image is not there, not public or not reachable stops the publish, and `dist/site/` is removed: `marketplace static` alone would leave it out of the catalogue and succeed. `dist/` is git-ignored and rebuilt each time. `pages` commits `dist/site` as the whole of the local branch `gh-pages` (a branch of its own history; bytes as they are, the documents being signed) in a temporary worktree; nothing goes to GitHub until you push.
 
 ```
 dist/site/.nojekyll

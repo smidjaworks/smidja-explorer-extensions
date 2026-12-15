@@ -27,6 +27,7 @@ const (
 	ReasonServer    = "server"
 	ReasonRedirects = "redirects"
 	ReasonAddress   = "address"
+	ReasonLocal     = "local" // the owner's own computer or network, out of a container's reach
 	ReasonOther     = "other"
 )
 

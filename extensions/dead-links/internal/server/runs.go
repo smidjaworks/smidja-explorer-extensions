@@ -1,9 +1,12 @@
 package server
 
 import (
+	"maps"
+	"slices"
 	"sync"
 	"time"
 
+	"smidja.app/extensions/dead-links/internal/linkcheck"
 	"smidja.app/extensions/kit/protocol"
 )
 
@@ -42,7 +45,7 @@ func (r *runs) add(b *protocol.Batch, o outcome) (outcome, bool) {
 	r.forget(time.Now())
 	t := r.open[b.Run]
 	if t == nil {
-		t = &runTotal{refs: map[int64]bool{}}
+		t = &runTotal{o: outcome{verdicts: map[string]linkcheck.Verdict{}}, refs: map[int64]bool{}}
 		r.open[b.Run] = t
 	}
 	t.merge(o)
@@ -55,7 +58,7 @@ func (r *runs) add(b *protocol.Batch, o outcome) (outcome, bool) {
 	return t.o, true
 }
 
-// refs answers the dead files of an ended run.
+// refs answers the dead files of an ended run, the caller's to change.
 func (r *runs) refs(run string) ([]int64, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -63,7 +66,7 @@ func (r *runs) refs(run string) ([]int64, bool) {
 	if !ok {
 		return nil, false
 	}
-	return t.o.deadRefs, true
+	return slices.Clone(t.o.deadRefs), true
 }
 
 func (r *runs) forget(now time.Time) {
@@ -77,10 +80,10 @@ func (r *runs) forget(now time.Time) {
 }
 
 // merge adds a batch's outcome, keeping at most listMax dead links to list.
+// An address met in two batches counts once, as it answered last.
 func (t *runTotal) merge(o outcome) {
-	t.o.links += o.links
-	t.o.unknown += o.unknown
-	t.o.deadCount += o.deadCount
+	maps.Copy(t.o.verdicts, o.verdicts)
+	t.o.rows += o.rows
 	t.o.dead = append(t.o.dead, o.dead[:min(len(o.dead), listMax-len(t.o.dead))]...)
 	for _, ref := range o.deadRefs {
 		if !t.refs[ref] {

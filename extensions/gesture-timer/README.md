@@ -12,8 +12,8 @@ Go 1.27 for the tests; Docker for the image. From the repository's root:
 
 ```
 task test -- gesture-timer                    the tests; the schema checks need ../smidja-extensions
-task image -- gesture-timer                   the image, ghcr.io/smidjaworks/gesture-timer:0.1.0
-docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/gesture-timer:0.1.0
+task image -- gesture-timer                   the image, ghcr.io/smidjaworks/gesture-timer:0.1.1
+docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/gesture-timer:0.1.1
 ```
 
 Without Docker, the same program runs by hand: `go run ./extensions/gesture-timer/cmd/gesture-timer` with `SMIDJA_KEY` set.
@@ -32,5 +32,5 @@ The manifest's `run.image` is pinned by digest, as the schema requires: the dige
 The component is served from the extension's folder, so the extension is added from its folder or its package, not by address (an extension added by address has no folder, and the app then does not draw the timer).
 
 1. For an image you built yourself (above), put its digest in `extension.json`'s `run.image`; otherwise the app pulls the published one.
-2. In smidja explorer, Settings › Extensions › Add from folder, and pick `extensions/gesture-timer/`; or Add from a file, and pick the package `task pack -- gesture-timer` wrote in `dist/`. Grant the permissions it shows: Search the library, A preview, and its tab.
+2. In smidja explorer, open Extensions (Ctrl+Shift+X) › Installed › Add › From a folder…, and pick `extensions/gesture-timer/`; or From a file…, and pick the package `task pack -- gesture-timer` wrote in `dist/`. Grant the permissions it shows: Search the library, A preview, and its tab.
 3. Open the tab Gesture drawing from the extension's page (or the command palette), set the session and press Start.

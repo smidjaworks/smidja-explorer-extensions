@@ -31,31 +31,43 @@ type deadLink struct {
 	reason string
 }
 
-// outcome is what one call, or a whole run, found: dead holds at most
-// listMax of the deadCount dead links.
+// outcome is what one call, or a whole run, found: each address once, with
+// its verdict, and the files of the dead ones. A dead address of several
+// files is a row for each: dead holds at most listMax of the rows.
 type outcome struct {
-	links, unknown, deadCount int
-	dead                      []deadLink
-	deadRefs                  []int64
+	verdicts map[string]linkcheck.Verdict
+	rows     int
+	dead     []deadLink
+	deadRefs []int64
+}
+
+// count is how many addresses got the verdict.
+func (o outcome) count(v linkcheck.Verdict) int {
+	n := 0
+	for _, got := range o.verdicts {
+		if got == v {
+			n++
+		}
+	}
+	return n
 }
 
 func outcomeOf(l links, results []linkcheck.Result) outcome {
-	o := outcome{links: len(results)}
+	o := outcome{verdicts: make(map[string]linkcheck.Verdict, len(results))}
 	seen := map[int64]bool{}
 	for _, r := range results {
-		switch r.Verdict {
-		case linkcheck.Unknown:
-			o.unknown++
-		case linkcheck.Dead:
-			for _, f := range l.files[r.URL] {
-				o.deadCount++
-				if len(o.dead) < listMax {
-					o.dead = append(o.dead, deadLink{file: f, url: r.URL, reason: r.Reason})
-				}
-				if !seen[f.Ref] {
-					seen[f.Ref] = true
-					o.deadRefs = append(o.deadRefs, f.Ref)
-				}
+		o.verdicts[r.URL] = r.Verdict
+		if r.Verdict != linkcheck.Dead {
+			continue
+		}
+		for _, f := range l.files[r.URL] {
+			o.rows++
+			if len(o.dead) < listMax {
+				o.dead = append(o.dead, deadLink{file: f, url: r.URL, reason: r.Reason})
+			}
+			if !seen[f.Ref] {
+				seen[f.Ref] = true
+				o.deadRefs = append(o.deadRefs, f.Ref)
 			}
 		}
 	}
@@ -74,7 +86,7 @@ func (s *server) commandReply(batch, total outcome, last bool, run, lang string)
 	switch {
 	case !last:
 		// An earlier batch of a run: its tags alone.
-	case total.links == 0:
+	case len(total.verdicts) == 0:
 		reply.Toast = &protocol.Toast{Text: s.Texts.Get(lang, "toast.none")}
 	case s.Dialog:
 		reply.View = s.dialog(total, run, lang)
@@ -86,7 +98,7 @@ func (s *server) commandReply(batch, total outcome, last bool, run, lang string)
 
 func (s *server) summary(o outcome, lang string) string {
 	return protocol.Clip(s.Texts.Get(lang, "toast.summary",
-		"links", o.links, "dead", o.deadCount, "files", len(o.deadRefs), "unknown", o.unknown), 500)
+		"links", len(o.verdicts), "dead", o.count(linkcheck.Dead), "files", len(o.deadRefs), "unknown", o.count(linkcheck.Unknown)), 500)
 }
 
 func tagWrite(refs []int64) *protocol.TagWrite {
@@ -96,17 +108,17 @@ func tagWrite(refs []int64) *protocol.TagWrite {
 // dialog is the view of the dead links (M1b), following the use case's
 // dead-links.view.json: the links, then Tag them and Close in the foot.
 func (s *server) dialog(o outcome, run, lang string) *protocol.View {
-	v := &protocol.View{ID: viewID, Title: s.Texts.Get(lang, "view.title", "dead", o.deadCount), State: stateOf(o.deadRefs, run)}
+	v := &protocol.View{ID: viewID, Title: s.Texts.Get(lang, "view.title", "dead", o.count(linkcheck.Dead)), State: stateOf(o.deadRefs, run)}
 	if len(o.dead) == 0 {
 		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Text: s.Texts.Get(lang, "view.none")})
 	} else {
 		v.Blocks = append(v.Blocks, s.list(o.dead, lang))
 	}
-	if more := o.deadCount - len(o.dead); more > 0 {
+	if more := o.rows - len(o.dead); more > 0 {
 		v.Blocks = append(v.Blocks, protocol.TextBlock{Type: "text", Muted: true, Text: s.Texts.Get(lang, "view.more", "more", more)})
 	}
-	if o.unknown > 0 {
-		v.Blocks = append(v.Blocks, protocol.NoticeBlock{Type: "notice", Tone: "info", Text: s.Texts.Get(lang, "view.unknown", "unknown", o.unknown)})
+	if unknown := o.count(linkcheck.Unknown); unknown > 0 {
+		v.Blocks = append(v.Blocks, protocol.NoticeBlock{Type: "notice", Tone: "info", Text: s.Texts.Get(lang, "view.unknown", "unknown", unknown)})
 	}
 	v.Blocks = append(v.Blocks, s.buttons(len(o.dead) > 0, lang))
 	return v

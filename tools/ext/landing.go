@@ -54,7 +54,7 @@ func (r repo) landingCommand(args []string) error {
 
 // writeLanding writes index.html and assets/ into site.
 func (r repo) writeLanding(site string) error {
-	raw, err := os.ReadFile(filepath.Join(site, "v1", "products", product, "kinds", "extension", "index.json"))
+	raw, err := os.ReadFile(indexFile(site))
 	if err != nil {
 		return fmt.Errorf("the landing page needs the source, run publish first: %w", err)
 	}

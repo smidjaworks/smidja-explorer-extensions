@@ -24,7 +24,7 @@ In the copy, from the repository's root (`go-docker-template` here reads as the 
 ```
 task test                                          every module's tests
 task image -- go-docker-template                   the image (Docker)
-docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/go-docker-template:0.1.0
+docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/go-docker-template:0.1.0
 ```
 
 | Variable | Meaning |
@@ -36,7 +36,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> smidja/go-docker-temp
 ## Add it to smidja explorer
 
 1. Build the image (above), and put its digest in `extension.json`'s `run.image`; until then `task publish` leaves the extension out of the marketplace source.
-2. In smidja explorer, Settings › Extensions › Add from folder, and pick the extension's folder; or Add from a file, and pick the package `task pack -- <id>` wrote in `dist/`. Grant the permissions it shows.
+2. In smidja explorer, open Extensions (Ctrl+Shift+X) › Installed › Add › From a folder…, and pick the extension's folder; or From a file…, and pick the package `task pack -- <id>` wrote in `dist/`. Grant the permissions it shows.
 3. Pick some files, right-click them › Extensions › the extension's name › Count files.
 
-For a tool run by hand instead, Add by address `http://127.0.0.1:8080` and copy the extension's key from its settings page into `SMIDJA_KEY`.
+For a tool run by hand instead, choose By address… and give `http://127.0.0.1:8080` and copy the extension's key from its settings page into `SMIDJA_KEY`.

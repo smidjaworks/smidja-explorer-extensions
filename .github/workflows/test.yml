@@ -1,0 +1,26 @@
+# Every module's tests, vet and lint, as task test, task vet and task lint
+# run them. The schema checks skip here: the smidja-extensions repository is
+# not reachable from Actions, so run them on the owner's computer too.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.work
+          cache-dependency-path: "**/go.sum"
+      - run: go run ./tools/ext test
+      - run: go run ./tools/ext vet
+      - run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+      - run: go run ./tools/ext lint

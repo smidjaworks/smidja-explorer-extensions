@@ -4,7 +4,7 @@
   "app": "explorer",
   "profile": [1],
   "id": "gesture-timer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "%name%",
   "about": "%about%",
   "icon": { "file": "icon.svg", "fallback": "timer" },
@@ -20,5 +20,5 @@
   ],
   "concurrency": 1,
   "checksKey": true,
-  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/gesture-timer:0.1.0@sha256:ac8ac330faa9c40b2deef62acc74feb5a51ebacb3488175efe22a4cc227efece", "port": 8080, "idleAfterMinutes": 10 }
+  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/gesture-timer:0.1.1@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
 }

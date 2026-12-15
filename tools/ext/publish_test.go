@@ -22,6 +22,7 @@ type fakeTools struct {
 	t     *testing.T
 	pub   string
 	calls []string
+	index string   // the index marketplace static writes
 	ran   []string // the checks the configuration given to marketplace static lists
 }
 
@@ -67,7 +68,7 @@ func (f *fakeTools) static(args []string) error {
 	if err := os.MkdirAll(filepath.Dir(catalog), 0o755); err != nil {
 		return err
 	}
-	write(f.t, filepath.Join(filepath.Dir(catalog), "kinds", "extension", "index.json"), testIndex)
+	write(f.t, filepath.Join(filepath.Dir(catalog), "kinds", "extension", "index.json"), f.index)
 	return os.WriteFile(catalog, []byte(`{"format":1}`), 0o644)
 }
 
@@ -111,7 +112,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	write(t, filepath.Join(root, "docs", "images", "logo.svg"), "<svg/>")
 	key := filepath.Join(t.TempDir(), "smidja.key")
 	write(t, key, base64.StdEncoding.EncodeToString(priv.Seed())+"\n")
-	f := &fakeTools{t: t, pub: pubText}
+	f := &fakeTools{t: t, pub: pubText, index: testIndex}
 	write(t, filepath.Join(root, "extensions", "ready", "go.mod"), "module smidja.app/extensions/ready\n")
 	live := func(string, extension) error { f.calls = append(f.calls, "live"); return nil }
 	return publishing{r: repo{root: root}, run: f.run, smidja: tool{argv: []string{"smidja"}},
@@ -134,6 +135,32 @@ func TestPublish(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "site", "index.html")); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestPublishNotListed fails when the source leaves a release out, as
+// marketplace static does for an image it cannot reach, and leaves nothing
+// for pages to commit.
+func TestPublishNotListed(t *testing.T) {
+	p, f := fixture(t)
+	f.index = `{"items": []}`
+	if err := p.publish(); err == nil || !strings.Contains(err.Error(), "smidja.ready 0.1.0") {
+		t.Errorf("published a source without its extension: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "site")); err == nil {
+		t.Error("the failed source is still in dist/site")
+	}
+}
+
+func TestCheckListed(t *testing.T) {
+	site := t.TempDir()
+	write(t, indexFile(site), `{"items": [{"name": "smidja.a", "versions": [{"version": "0.2.0"}]}], "revoked": {"versions": [{"name": "smidja.b", "version": "0.1.0"}]}}`)
+	listed := []releaseChecks{{Name: "smidja.a", Version: "0.2.0"}, {Name: "smidja.b", Version: "0.1.0"}}
+	if err := checkListed(site, listed); err != nil {
+		t.Errorf("a listed and a revoked release: %v", err)
+	}
+	if err := checkListed(site, []releaseChecks{{Name: "smidja.a", Version: "0.3.0"}}); err == nil {
+		t.Error("a release that is not listed passed")
 	}
 }
 

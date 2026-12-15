@@ -56,7 +56,7 @@ func TestCheckLinksTagsAndToasts(t *testing.T) {
 	if !slices.Equal(got.Refs, []int64{2, 3, 6}) || !slices.Equal(got.Names, []string{DeadTag}) {
 		t.Errorf("tagged %v with %v, want 2, 3, 6 with %q", got.Refs, got.Names, DeadTag)
 	}
-	want := "Links checked: 4. Dead: 3, on pictures: 3. Could not check: 1."
+	want := "Links checked: 4. Dead: 2, on pictures: 3. Could not check: 1."
 	if ok.Toast == nil || ok.Toast.Text != want || ok.View != nil {
 		t.Errorf("toast %+v view %v, want %q and no view", ok.Toast, ok.View, want)
 	}
@@ -107,7 +107,7 @@ func TestNothingToCheck(t *testing.T) {
 
 // The app sends a folder's files max at a time and calls again for the
 // rest: each reply tags only its own call's files, an address met in both
-// calls is asked once, and the toast comes with the last batch, counting
+// calls is asked and counted once, and the toast comes with the last batch, counting
 // the whole run.
 func TestBatchesAcrossCalls(t *testing.T) {
 	f := newFixture(t, false)
@@ -124,12 +124,12 @@ func TestBatchesAcrossCalls(t *testing.T) {
 	if b.Tags == nil || !slices.Equal(b.Tags.Add[0].Refs, []int64{4}) {
 		t.Errorf("second batch tagged %+v, want 4", b.Tags)
 	}
-	want := "Links checked: 4. Dead: 2, on pictures: 2. Could not check: 0."
+	want := "Links checked: 3. Dead: 2, on pictures: 2. Could not check: 0."
 	if b.Toast == nil || b.Toast.Text != want {
 		t.Errorf("the last toast %+v, want %q", b.Toast, want)
 	}
-	if f.hits.Load() != 3 {
-		t.Errorf("the site was asked %d times, want 3 (/shared once)", f.hits.Load())
+	if f.hits.Load() != 5 {
+		t.Errorf("the site was asked %d times, want 5 (/shared once, a dead one with HEAD and GET)", f.hits.Load())
 	}
 }
 

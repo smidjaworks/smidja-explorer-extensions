@@ -130,7 +130,21 @@ func (p publishing) publish() error {
 	if err != nil {
 		return err
 	}
+	if err := p.writeSite(packages, site, pubs, priv, ran); err != nil {
+		// A source that failed a check is not left for pages to commit.
+		return errors.Join(err, removeInDist(p.r.root, site))
+	}
+	fmt.Printf("== published into %s, served at %s/\n", p.r.rel(site), p.base)
+	return nil
+}
+
+// writeSite writes the source and its landing page into site and checks
+// them.
+func (p publishing) writeSite(packages, site string, pubs []string, priv ed25519.PrivateKey, ran []releaseChecks) error {
 	if err := p.build(packages, site, pubs, priv, ran); err != nil {
+		return err
+	}
+	if err := checkListed(site, ran); err != nil {
 		return err
 	}
 	if err := p.r.writeLanding(site); err != nil {
@@ -142,7 +156,6 @@ func (p publishing) publish() error {
 	if err := p.verify(site, encodePublic(priv)); err != nil {
 		return fmt.Errorf("the source does not read back: %w", err)
 	}
-	fmt.Printf("== published into %s, served at %s/\n", p.r.rel(site), p.base)
 	return nil
 }
 

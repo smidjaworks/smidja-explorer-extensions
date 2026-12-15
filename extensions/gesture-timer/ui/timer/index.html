@@ -70,6 +70,7 @@
   const el = (id) => document.getElementById(id);
   const stage = el("stage"), picture = el("picture"), note = el("note");
   let words = {}, files = [], shown = [], at = -1, each = 60, left = 0, paused = false, ticking = null, url = null, over = false;
+  let onScreen = null, spent = 0, since = 0; // the picture shown, the seconds drawn, when left was last counted down
 
   const say = (key, values = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 
@@ -80,7 +81,7 @@
   }
 
   function draw() {
-    const m = Math.floor(left / 60), s = String(left % 60).padStart(2, "0");
+    const secs = Math.ceil(left), m = Math.floor(secs / 60), s = String(secs % 60).padStart(2, "0");
     el("left").textContent = at < 0 || over ? "" : `${m}:${s}`;
     el("gone").style.width = at < 0 || over ? "0" : `${100 - (left / each) * 100}%`;
     el("at").textContent = at < 0 || over ? "" : `${say("of", { at: at + 1, count: files.length })}. ${say("keys")}`;
@@ -88,8 +89,26 @@
     for (const id of ["pause", "skip", "stop"]) el(id).disabled = at < 0 || over;
   }
 
-  async function show(i) {
+  // count takes the time gone by since the last count off the picture on screen: by the clock, not by its own
+  // calls, as a window behind others is called less often.
+  function count() {
+    if (ticking === null) return;
+    const now = performance.now(), gone = Math.min((now - since) / 1000, left);
+    since = now;
+    if (paused) return;
+    left -= gone;
+    spent += gone;
+  }
+
+  function halt() {
+    count();
     clearInterval(ticking);
+    ticking = null;
+  }
+
+  async function show(i) {
+    if (over) return;
+    halt();
     if (i >= files.length) return end();
     at = i;
     left = each;
@@ -103,28 +122,35 @@
       picture.alt = files[i].name;
       picture.title = say("open");
       stage.classList.add("has");
-      shown.push(files[i].ref);
+      onScreen = files[i].ref;
+      shown.push(onScreen);
     } catch (err) {
       if (at !== i || over) return;
       if (err.message === "denied") { over = true; draw(); return tell(say("denied"), true); }
       return show(i + 1); // a picture the app does not give is passed over
     }
-    ticking = setInterval(tick, 1000);
+    since = performance.now();
+    ticking = setInterval(tick, 250);
   }
 
   function tick() {
-    if (paused) return;
-    left -= 1;
+    count();
     draw();
     if (left <= 0) show(at + 1);
   }
 
+  function pause() {
+    count();
+    paused = !paused;
+    draw();
+  }
+
   function end() {
     if (over) return;
+    halt();
     over = true;
-    clearInterval(ticking);
     draw();
-    const minutes = Math.max(1, Math.round((shown.length * each) / 60));
+    const minutes = Math.max(1, Math.round(spent / 60));
     if (shown.length > 0) smidja.toast(say("toast", { count: shown.length, minutes }));
     smidja.action("done", { refs: shown }).catch(() => undefined); // its reply is the view of the pictures drawn
   }
@@ -160,14 +186,16 @@
     }
   }
 
-  el("pause").addEventListener("click", () => { paused = !paused; draw(); });
+  el("pause").addEventListener("click", pause);
   el("skip").addEventListener("click", () => show(at + 1));
   el("stop").addEventListener("click", end);
-  picture.addEventListener("click", () => at >= 0 && smidja.open(files[at].ref));
+  picture.addEventListener("click", () => onScreen !== null && smidja.open(onScreen));
+  // A button pressed with the mouse gives the focus back, so Space pauses; reached with Tab, Space presses it.
+  for (const id of ["pause", "skip", "stop"]) el(id).addEventListener("click", (e) => { if (e.detail > 0) e.currentTarget.blur(); });
   addEventListener("keydown", (e) => {
     if (at < 0 || over) return;
-    if (e.key === " ") { e.preventDefault(); paused = !paused; draw(); }
-    if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1); }
+    if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); if (!e.repeat) pause(); }
+    if (e.key === "ArrowRight" && !e.repeat) { e.preventDefault(); show(at + 1); }
   });
 
   let started = false;

@@ -1,7 +1,9 @@
 // Command dead-links is the dead link checker, an extension of smidja
 // explorer: an HTTP server on SMIDJA_PORT (default 8080) that answers only
 // calls carrying SMIDJA_KEY. DEAD_LINKS_DIALOG=1 answers Check links with
-// the dialog of the dead links instead of the tags and a toast. It listens
+// the dialog of the dead links instead of the tags and a toast, and
+// DEAD_LINKS_CONTAINER=1, which its image sets, says it runs in a
+// container, where localhost is not the owner's computer. It listens
 // on DEAD_LINKS_HOST, else SMIDJA_HOST, else 127.0.0.1: only this
 // computer. Its image sets SMIDJA_HOST=0.0.0.0, as inside the container
 // Docker publishes the port only on the host's 127.0.0.1.
@@ -53,10 +55,13 @@ func config(log *slog.Logger) (server.Config, error) {
 		return server.Config{}, err
 	}
 	return server.Config{
-		Key:           key,
-		Manifest:      served,
-		Texts:         t,
-		Checker:       linkcheck.New(linkcheck.Options{UserAgent: "smidja-dead-links/0.1.0"}),
+		Key:      key,
+		Manifest: served,
+		Texts:    t,
+		Checker: linkcheck.New(linkcheck.Options{
+			UserAgent: "smidja-dead-links/0.1.1",
+			Container: os.Getenv("DEAD_LINKS_CONTAINER") == "1",
+		}),
 		Log:           log,
 		Dialog:        os.Getenv("DEAD_LINKS_DIALOG") == "1",
 		ProgressEvery: 250 * time.Millisecond,

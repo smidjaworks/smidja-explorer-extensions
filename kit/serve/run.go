@@ -57,7 +57,14 @@ func Env(name, fallback string) string {
 func Run(log *slog.Logger, srv *http.Server, attrs ...any) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	return runUntil(ctx, log, srv, attrs...)
+}
+
+// runUntil is Run, stopped when ctx ends.
+func runUntil(ctx context.Context, log *slog.Logger, srv *http.Server, attrs ...any) error {
+	ended := make(chan struct{})
 	go func() {
+		defer close(ended)
 		<-ctx.Done()
 		shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -67,5 +74,6 @@ func Run(log *slog.Logger, srv *http.Server, attrs ...any) error {
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
+	<-ended // ListenAndServe returns when Shutdown starts, not when it is done
 	return nil
 }

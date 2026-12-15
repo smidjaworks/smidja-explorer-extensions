@@ -17,8 +17,8 @@
 
 | | Extension | What it does | Version |
 |---|---|---|---|
-| <img src="extensions/dead-links/icon.svg" alt="" width="48"> | [**Dead link checker**](extensions/dead-links) | Finds the pictures whose page is gone and tags them `dead link`, so you can look for another copy while you still can | 0.1.0 |
-| <img src="extensions/gesture-timer/icon.svg" alt="" width="48"> | [**Gesture drawing timer**](extensions/gesture-timer) | Turns any search into a drawing session: one picture after another, 30 seconds to 5 minutes each | 0.1.0 |
+| <img src="extensions/dead-links/icon.svg" alt="" width="48"> | [**Dead link checker**](extensions/dead-links) | Finds the pictures whose page is gone and tags them `dead link`, so you can look for another copy while you still can | 0.1.1 |
+| <img src="extensions/gesture-timer/icon.svg" alt="" width="48"> | [**Gesture drawing timer**](extensions/gesture-timer) | Turns any search into a drawing session: one picture after another, 30 seconds to 5 minutes each | 0.1.1 |
 
 ### Dead link checker
 

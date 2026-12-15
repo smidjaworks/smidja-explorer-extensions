@@ -1,7 +1,7 @@
 # The gesture drawing timer: a static Go program in a distroless image, which
 # has the CA certificates HTTPS needs and a non-root user. Built from the
 # repository's root, as it needs kit/ beside it:
-#   docker build -f extensions/gesture-timer/Dockerfile -t ghcr.io/smidjaworks/gesture-timer:0.1.0 .
+#   docker build -f extensions/gesture-timer/Dockerfile -t ghcr.io/smidjaworks/gesture-timer:0.1.1 .
 
 FROM golang:1.27 AS build
 WORKDIR /src

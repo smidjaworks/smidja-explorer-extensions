@@ -1,11 +1,12 @@
 // Package linkcheck asks web addresses whether they are still there: a HEAD
-// request (a GET of one byte when HEAD is refused), a few at a time and at
+// request (a GET of one byte when HEAD is refused or finds nothing), a few at a time and at
 // most a few per host, with a timeout per address and a few redirects
 // followed. An address is dead on 404, 410, a name that does not resolve or
 // a refused connection; a 5xx, a timeout or any other failure is "could not
 // check", never dead.
 //
 // linkcheck.go is the checker and its options; classify.go the verdicts;
+// local.go the owner's own computer and network, seen from a container;
 // pool.go running many addresses at once; cache.go the answers kept for a
 // while; refused_*.go the refused connection by system.
 package linkcheck
@@ -28,6 +29,10 @@ type Options struct {
 	UserAgent    string
 	CacheFor     time.Duration // how long an answer is kept; default 15 min
 	Transport    http.RoundTripper
+	// Container says the checker runs in a container: an address of this
+	// computer is not asked, and one of the owner's network that cannot be
+	// reached is not dead.
+	Container bool
 }
 
 // Checker checks addresses.
@@ -90,20 +95,29 @@ func (c *Checker) Check(ctx context.Context, address string) Result {
 func (c *Checker) probe(ctx context.Context, address string) Result {
 	ctx, cancel := context.WithTimeout(ctx, c.opt.Timeout)
 	defer cancel()
+	if c.opt.Container && isLoopback(hostOf(address)) {
+		return Result{URL: address, Reason: ReasonLocal}
+	}
 	status, err := c.ask(ctx, http.MethodHead, address)
 	if err == nil && headRefused(status) {
 		status, err = c.ask(ctx, http.MethodGet, address)
 	}
 	if err != nil {
-		return fromError(address, err)
+		r := fromError(address, err)
+		if c.opt.Container && r.Verdict == Dead && isLocal(failedHost(address, err)) {
+			r.Verdict, r.Reason = Unknown, ReasonLocal
+		}
+		return r
 	}
 	return fromStatus(address, status)
 }
 
-// headRefused is a status that may mean the site does not answer HEAD.
+// headRefused is a status that may mean the site does not answer HEAD; a
+// page not found is asked again too, as some sites say so to HEAD alone.
 func headRefused(status int) bool {
 	switch status {
-	case http.StatusForbidden, http.StatusMethodNotAllowed, http.StatusNotImplemented, http.StatusBadRequest:
+	case http.StatusForbidden, http.StatusMethodNotAllowed, http.StatusNotImplemented, http.StatusBadRequest,
+		http.StatusNotFound, http.StatusGone:
 		return true
 	}
 	return false

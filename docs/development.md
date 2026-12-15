@@ -16,7 +16,8 @@ tools/ext/            the commands below
 market/               the static marketplace source's configuration (static.json) and the
                       publisher's public key (publisher.pub): publishing.md
 docs/                 this guide, publishing.md, the README's images
-.github/workflows/    pages.yml, a weekly check that the published source is there and fresh
+.github/workflows/    test.yml, the tests and lint of every push; pages.yml, a weekly check that
+                      the published source is there and fresh
 go.work               every Go module: kit, tools, the template, each extension
 Taskfile.yml          the entry point
 .golangci.yml         the lint rules of every module
