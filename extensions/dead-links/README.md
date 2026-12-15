@@ -31,11 +31,11 @@ docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/d
 | `DEAD_LINKS_HOST` | The address to listen on, default `SMIDJA_HOST`, else `127.0.0.1`; the image sets `SMIDJA_HOST=0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
 | `SMIDJA_SCHEMA` | For the tests: the path of `explorer-1.json`, when `smidja-extensions` is not beside this repository |
 
-The manifest's `run.image` is pinned by digest, as the schema requires; `extension.json` holds a placeholder digest until the image is built and pushed, when the release writes the real one.
+The manifest's `run.image` is pinned by digest, as the schema requires: the digest of the image pushed to GitHub's registry. An image you build yourself has another.
 
 ## Add it to smidja explorer
 
-1. Build the image (above), and put its digest in `extension.json`'s `run.image`.
+1. For an image you built yourself (above), put its digest in `extension.json`'s `run.image`; otherwise the app pulls the published one.
 2. In smidja explorer, Settings › Extensions › Add from folder, and pick `extensions/dead-links/`; or Add from a file, and pick the package `task pack -- dead-links` wrote in `dist/`. The app shows what it asks for and the command it will start (`docker run --rm -p 127.0.0.1:{port}:8080 -e SMIDJA_KEY <image>`); grant the permissions.
 3. Right-click a folder › Extensions › Dead link checker › Check links. The Queue shows the progress.
 

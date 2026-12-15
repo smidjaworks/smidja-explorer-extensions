@@ -25,12 +25,12 @@ Without Docker, the same program runs by hand: `go run ./extensions/gesture-time
 | `SMIDJA_HOST` | The address to listen on, default `127.0.0.1`; the image sets `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
 | `SMIDJA_SCHEMA` | For the tests: the path of `explorer-1.json`, when `smidja-extensions` is not beside this repository |
 
-The manifest's `run.image` is pinned by digest, as the schema requires; `extension.json` holds a placeholder digest until the image is built and pushed, when the release writes the real one.
+The manifest's `run.image` is pinned by digest, as the schema requires: the digest of the image pushed to GitHub's registry. An image you build yourself has another.
 
 ## Add it to smidja explorer
 
 The component is served from the extension's folder, so the extension is added from its folder or its package, not by address (an extension added by address has no folder, and the app then does not draw the timer).
 
-1. Build the image (above), and put its digest in `extension.json`'s `run.image`.
+1. For an image you built yourself (above), put its digest in `extension.json`'s `run.image`; otherwise the app pulls the published one.
 2. In smidja explorer, Settings › Extensions › Add from folder, and pick `extensions/gesture-timer/`; or Add from a file, and pick the package `task pack -- gesture-timer` wrote in `dist/`. Grant the permissions it shows: Search the library, A preview, and its tab.
 3. Open the tab Gesture drawing from the extension's page (or the command palette), set the session and press Start.

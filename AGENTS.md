@@ -1,6 +1,6 @@
 # Agent guide
 
-smidja explorer's extensions, every one of them, one folder each under `extensions/`. The protocol, the explorer profile and the schema are in the `smidja-extensions` repository beside this one: read `docs/core/protocol.md`, `docs/core/hooks.md`, `docs/core/manifest.md`, `docs/core/trust.md`, `docs/profiles/explorer.md` and `docs/distribution.md` before changing an extension, and do not edit that repository from here. The layout and the commands are in [README.md](README.md).
+smidja explorer's extensions, every one of them, one folder each under `extensions/`. The protocol, the explorer profile and the schema are in the `smidja-extensions` repository beside this one: read `docs/core/protocol.md`, `docs/core/hooks.md`, `docs/core/manifest.md`, `docs/core/trust.md`, `docs/profiles/explorer.md` and `docs/distribution.md` before changing an extension, and do not edit that repository from here. The layout and the commands are in [docs/development.md](docs/development.md).
 
 ## Rules
 
@@ -32,12 +32,12 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 
 ### Releases
 
-- A package is made by `task pack` (`smidja extension pack`) into `dist/`, which git ignores. The signing key stays outside the repository (README, Signing); never commit a key.
+- A package is made by `task pack` (`smidja extension pack`) into `dist/`, which git ignores. The signing key stays outside the repository (docs/publishing.md); never commit a key.
 - `run.image` is pinned by digest; the placeholder digest stays until the image is built and pushed. `publish` leaves such an extension out.
 
 ### Publishing
 
-- The extensions reach the app's marketplace as a **static source** (the marketplace's decision 0007): `task publish` (check, pack and sign every extension, `marketplace static` into `dist/site/`, read back with `mkt catalog -static`), `task pages` (commit `dist/site` to the local `gh-pages`), then the owner pushes `gh-pages`. README, Publishing.
+- The extensions reach the app's marketplace as a **static source** (the marketplace's decision 0007): `task publish` (check, pack and sign every extension, `marketplace static` into `dist/site/`, read back with `mkt catalog -static`), `task pages` (commit `dist/site` to the local `gh-pages`), then the owner pushes `gh-pages`. [docs/publishing.md](docs/publishing.md).
 - **Never push, never change anything on GitHub** (branches, Pages, secrets, releases) unless the owner asks; `task pages` only commits locally. Never run `publish` with the owner's key: try it with a throwaway key made in a temporary folder and a throwaway `market/publisher.pub`, and restore the file and delete the key after.
 - `market/publisher.pub` holds only public keys; `market/static.json` is the source's configuration (`products`, `indexTtl`, the one publisher with `keys: []`, which `publish` fills from `publisher.pub`, and `revoked`). A key is replaced by adding the new one to `publisher.pub` and, once nothing signed by the old one is published, revoking the old one in `revoked.keys`; a bad release is listed in `revoked.versions` with a reason and a time. Edits to either file are published by the next `publish`.
 - The source is signed by the publisher's key; it claims no level above Signed (the app refuses more). It expires `indexTtl` (30 days) after its build: rebuilt at least every two weeks. `.github/workflows/pages.yml` only checks the published catalogue's presence and expiry; it builds and signs nothing, and the signing key is never in GitHub nor in this repository.

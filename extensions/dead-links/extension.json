@@ -20,5 +20,5 @@
   ],
   "concurrency": 1,
   "checksKey": true,
-  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:0000000000000000000000000000000000000000000000000000000000000000", "port": 8080, "idleAfterMinutes": 10 }
+  "run": { "runtime": "docker", "image": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3", "port": 8080, "idleAfterMinutes": 10 }
 }
