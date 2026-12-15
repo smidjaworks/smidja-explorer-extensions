@@ -44,6 +44,13 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 - No published file over 100 MB (GitHub Pages's cap); `publish` refuses one.
 - A new extension gets a row in README's table and its own README.
 
+### Design
+
+- **A design is a Claude artifact first.** Anything a person looks at (the landing page, an extension's panel or canvas component, a logo or icon), new or visibly changed, is first published as a private Claude artifact and its link given to the owner. Only once the owner approves it there is it built in the repository, committed and published. A fix that changes nothing visible needs none.
+- A later round updates the same artifact (same link), not a new one. What is built follows the approved artifact; where it must differ, update the artifact too.
+- It takes the family's look: the marketplace's layout, smidja explorer's colours and type (its design system, Atelier Paper), light and dark, and a narrow screen.
+- The artifacts: the landing page (`tools/ext/landing/`), https://claude.ai/artifact/KpgJ4FyNrTZKYm12s85UFh.
+
 ## Known limits of this machine
 
 - The 64-bit Go is `C:\Program Files\Go\bin`; put it first on `PATH` and set `GOARCH=amd64` (the Taskfile sets `GOARCH`).
