@@ -15,7 +15,7 @@ That copies this folder to `extensions/<id>/`, puts `<id>` wherever this folder 
 3. `internal/hook/`: the hook points; `serve.Hook` is one call, `serve.Fail` an error in the protocol's shape.
 4. `icon.svg`: square, no script, no outside reference.
 5. `CHANGELOG.md`: a section per version under a heading naming it (`## 0.1.0`), what changed in it, at most 4 KiB; the app shows it on Updates (the test `TestDocs` checks the manifest's version has one).
-6. A row in the root README's table, and this README rewritten for the extension with the same sections as `extensions/dead-links/README.md`: what it does (the opening), Build and run (with its variables), Add it to smidja explorer.
+6. A row in the root README's table, and the two documents, shaped as those of `extensions/dead-links/`: this README rewritten for the person who uses the extension (no table and no code block: the app does not draw them), and a `DEVELOPMENT.md` with how it works and the sections below, Build and run (with its variables) and Add it to smidja explorer.
 
 ## Build and run
 

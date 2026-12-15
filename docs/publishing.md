@@ -64,7 +64,7 @@ dist/site/v1/icons/…, v1/items/extension/<name>
 
 ## What the app shows
 
-Besides the manifest, the marketplace reads two files of each package (its decision 0015): `README.md`, shown on the extension's page, and the section of `CHANGELOG.md` under the heading naming the version (`## 0.1.0`), shown as the version's release notes on the page and in Updates' What changes. `publish` also tells the source which checks it ran on each release (`product-check`, and `conformance` with `-live`): they go into the configuration `marketplace static` reads (`checks`, written in the temporary copy of `static.json`), and the app lists them under What was checked as the publisher's, beside the source's own (the package, the signature, the manifest). A new version gets its changelog section before it is published.
+Besides the manifest, the marketplace reads two files of each package (its decision 0015): `README.md`, shown on the extension's page (as text: no tables, code blocks or pictures), and the section of `CHANGELOG.md` under the heading naming the version (`## 0.1.0`), shown as the version's release notes on the page and in Updates' What changes. `publish` also tells the source which checks it ran on each release (`product-check`, and `conformance` with `-live`): they go into the configuration `marketplace static` reads (`checks`, written in the temporary copy of `static.json`), and the app lists them under What was checked as the publisher's, beside the source's own (the package, the signature, the manifest). A new version gets its changelog section before it is published.
 
 ## The landing page
 

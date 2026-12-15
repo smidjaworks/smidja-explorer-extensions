@@ -6,7 +6,8 @@ How this repository is laid out, its commands, adding an extension and loading o
 
 ```
 extensions/<id>/      one extension, named by its id: extension.json, locales/, icon,
-                      its code, its runtime (Dockerfile), its tests, its README and CHANGELOG
+                      its code, its runtime (Dockerfile), its tests, its README, DEVELOPMENT.md and
+                      CHANGELOG
 kit/                  Go module shared by the Go extensions: protocol (envelope, profile
                       shapes, blocks), texts (locales, served manifest), serve (key,
                       handshake, hooks, errors, the program's run), exttest (schema,
@@ -58,7 +59,7 @@ task new    -- <id>               extensions/<id> from templates/go-docker, adde
 ## A new extension
 
 1. `task new -- <id>`: the template copied to `extensions/<id>/` with the id in its manifest, module, `cmd/` and Dockerfile, and the module added to `go.work`.
-2. Its manifest, locales, hooks, icon, README and CHANGELOG, as the template's README lists; the rules in [AGENTS.md](../AGENTS.md).
+2. Its manifest, locales, hooks, icon, README, DEVELOPMENT.md and CHANGELOG, as the template's README lists; the rules in [AGENTS.md](../AGENTS.md).
 3. `task test -- <id>`, `task lint -- <id>`, `task check -- -live <id>` pass.
 4. A row in the [README](../README.md)'s table.
 5. Once its image is pushed and `run.image` pinned to its digest, the next `task publish` lists it in the marketplace source; until then `publish` leaves it out and says so. Pushing an image: [publishing.md](publishing.md#the-images).

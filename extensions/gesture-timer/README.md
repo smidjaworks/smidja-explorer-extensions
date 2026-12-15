@@ -1,36 +1,49 @@
-# Gesture drawing timer
+<p align="center">
+  <img src="icon.svg" alt="" width="96" height="96">
+</p>
 
-Shows pictures from a search one after another for 30 seconds, 1, 2 or 5 minutes, for gesture drawing. Go, runs in Docker; its timer is a canvas component of its own (`ui/timer/`), which the app draws in a closed frame.
+<h1 align="center">Gesture drawing timer</h1>
 
-It adds a tool tab, Gesture drawing. The tab starts with the session's settings: the pictures (a search of the library, such as `tag:figure`; empty takes the newest pictures), the time for each, and how many (1 to 200; the component reads the search 100 at a time until it has them). Start answers with the timer. The component asks the app for the pictures the search finds (`library.read`) and for each one's preview (`file.preview`), shows it and counts down; Pause, Skip and End the session are its own buttons, Space pauses and the right arrow skips while the focus is in the frame (Escape gives the focus back to the tab), and a click on the picture opens it in the viewer. At the end it says so in a toast and the tab shows the pictures drawn, to open one again.
+<p align="center">
+  <b>Turn your reference library into a drawing session.</b> One picture after another, against the clock.
+</p>
 
-The tool itself reads nothing of the library and contacts no service: it answers the views (`view`, `action`), and the component reaches the app only through the canvas bridge, which checks each call against the permissions granted (`smidja-extensions/docs/core/canvas.md`). The component is one document with its script and style inline; it loads nothing from outside its frame, which has no network. Its words come from `locales/` with the view, in the app's language. A picture the app does not give (held back by the privacy rules, outside the extension's folders) is passed over.
+Gesture drawing is quick practice: a pose, a short time, the next pose. This extension for smidja explorer takes the pictures from a search of your own library and shows each one for as long as you choose.
 
-## Build and run
+## What it does
 
-Go 1.27 for the tests; Docker for the image. From the repository's root:
+- **Your own references**: any search of your library picks the pictures, such as `tag:figure`. Leave it empty for the newest ones.
+- **Four paces**: 30 seconds, 1, 2 or 5 minutes a picture.
+- **Short or long**: from 1 to 200 pictures a session.
+- **Everything you drew from, at the end**: open any picture again for a longer look.
 
-```
-task test -- gesture-timer                    the tests; the schema checks need ../smidja-extensions
-task image -- gesture-timer                   the image, ghcr.io/smidjaworks/gesture-timer:0.1.1
-docker run --rm -p 127.0.0.1:8080:8080 -e SMIDJA_KEY=<key> ghcr.io/smidjaworks/gesture-timer:0.1.1
-```
+## Use it
 
-Without Docker, the same program runs by hand: `go run ./extensions/gesture-timer/cmd/gesture-timer` with `SMIDJA_KEY` set.
+1. Open the **Gesture drawing** tab, from the extension's page or the command palette.
+2. Type a search, choose the time for each picture and how many, and press **Start**.
+3. Draw. The next picture comes by itself.
 
-| Variable | Meaning |
-|---|---|
-| `SMIDJA_KEY` | Required. The app's key; every request without it is refused (401) |
-| `SMIDJA_PORT` | The port, default 8080 |
-| `SMIDJA_HOST` | The address to listen on, default `127.0.0.1`; the image sets `0.0.0.0` (inside the container; Docker publishes it only on the host's `127.0.0.1`) |
-| `SMIDJA_SCHEMA` | For the tests: the path of `explorer-1.json`, when `smidja-extensions` is not beside this repository |
+## While you draw
 
-The manifest's `run.image` is pinned by digest, as the schema requires: the digest of the image pushed to GitHub's registry. An image you build yourself has another.
+- **Space** pauses and goes on.
+- **Right arrow** skips to the next picture.
+- **A click on the picture** opens it in the viewer.
+- **End the session** stops early and shows the pictures so far.
 
-## Add it to smidja explorer
+The keys work while the timer has the focus: if they do not, click the empty space beside the picture.
 
-The component is served from the extension's folder, so the extension is added from its folder or its package, not by address (an extension added by address has no folder, and the app then does not draw the timer).
+## What it asks for
 
-1. For an image you built yourself (above), put its digest in `extension.json`'s `run.image`; otherwise the app pulls the published one.
-2. In smidja explorer, open Extensions (Ctrl+Shift+X) › Installed › Add › From a folder…, and pick `extensions/gesture-timer/`; or From a file…, and pick the package `task pack -- gesture-timer` wrote in `dist/`. Grant the permissions it shows: Search the library, A preview, and its tab.
-3. Open the tab Gesture drawing from the extension's page (or the command palette), set the session and press Start.
+- **Searching the library**: to find the pictures for a session.
+- **A preview of each picture**: to show it. The original files are not read.
+- **A tab**: Gesture drawing, where the timer lives.
+
+It contacts no service, and it changes nothing in your library.
+
+## Get it
+
+You need [Docker Desktop](https://docs.docker.com/get-docker/), running. In smidja explorer, open **Extensions** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>), find it under **Discover** and press **Install**. The first session takes a little longer to open, while the app downloads the extension's image.
+
+## More
+
+What changed in each version is in the [changelog](CHANGELOG.md). How it works inside, its settings and building it yourself are in [DEVELOPMENT.md](DEVELOPMENT.md). It is one of the [smidja explorer extensions](../../README.md), free and open source under the [MIT licence](../../LICENSE).

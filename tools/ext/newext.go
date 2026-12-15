@@ -34,7 +34,7 @@ func (r repo) newCommand(args []string) error {
 	if err := command(r.root, "go", "work", "use", "./extensions/"+id); err != nil {
 		return err
 	}
-	fmt.Printf("extensions/%s made; next: its manifest, locales, hooks, icon, README and CHANGELOG, and a row in the root README\n", id)
+	fmt.Printf("extensions/%s made; next: its manifest, locales, hooks, icon, README, DEVELOPMENT.md and CHANGELOG, and a row in the root README\n", id)
 	return nil
 }
 

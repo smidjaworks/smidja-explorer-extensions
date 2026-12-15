@@ -50,9 +50,9 @@ Open **Extensions** in smidja explorer (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X<
 find the extension under **Discover**, read what it asks for and install it. The app downloads its
 image the first time.
 
-To build one from this repository instead, each extension's README has the steps:
-[dead link checker](extensions/dead-links/README.md#build-and-run),
-[gesture drawing timer](extensions/gesture-timer/README.md#build-and-run).
+To build one from this repository instead, each extension's DEVELOPMENT.md has the steps:
+[dead link checker](extensions/dead-links/DEVELOPMENT.md#build-and-run),
+[gesture drawing timer](extensions/gesture-timer/DEVELOPMENT.md#build-and-run).
 
 ## Make your own
 

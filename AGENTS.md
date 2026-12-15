@@ -11,7 +11,8 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
   - `locales/en.json` (required) and `locales/cs.json`, the same keys in both, Czech written properly; the tool's own sentences come from them too, in the request's `language`;
   - its runtime: a `Dockerfile` (with `Dockerfile.dockerignore`, the build context being the root) for `docker`, or what its `run` names. Go is not a runtime: a Go tool ships as an `exe` or an image (manifest §4);
   - its own tests, which validate the served manifest, every reply and every progress line against the family schema (`kit/exttest`), skipping with a message when the schema file is absent;
-  - its `README.md`: what it does, its variables, how to build, run and add it; the marketplace lists it (UTF-8, at most 128 KiB);
+  - its `README.md`, for the person who uses it, shaped as `extensions/dead-links/README.md`: the icon, what it does, how to use it, what it asks for, how to get it. The marketplace lists it (UTF-8, at most 128 KiB) and the app draws it with headings, lists, paragraphs, bold and italic alone: no table, no code block, no quote, and a list item on one line;
+  - its `DEVELOPMENT.md`: how it works inside, its variables, how to build, run and add it;
   - its `CHANGELOG.md`: a section per version under a heading naming it (`## 0.2.0`), what changed, at most 4 KiB: the release notes the marketplace lists and the app shows on Updates. A new version gets its section in the same change (the kit's `CheckDocs` test fails without it).
 - **The checks pass**: its tests, `task lint`, and smidja explorer's conformance check (`task check -- -live <id>`, or `-address` for a tool run by hand; hooks §9).
 - **Loopback only**: a tool serves plain HTTP for the app on loopback; in Docker it listens inside the container and the app publishes it only on the host's `127.0.0.1`. The image needs no mounts, no host network, no privileges (manifest §4).
@@ -42,7 +43,7 @@ smidja explorer's extensions, every one of them, one folder each under `extensio
 - `market/publisher.pub` holds only public keys; `market/static.json` is the source's configuration (`products`, `indexTtl`, the one publisher with `keys: []`, which `publish` fills from `publisher.pub`, and `revoked`). A key is replaced by adding the new one to `publisher.pub` and, once nothing signed by the old one is published, revoking the old one in `revoked.keys`; a bad release is listed in `revoked.versions` with a reason and a time. Edits to either file are published by the next `publish`.
 - The source is signed by the publisher's key; it claims no level above Signed (the app refuses more). It expires `indexTtl` (30 days) after its build: rebuilt at least every two weeks. `.github/workflows/pages.yml` only checks the published catalogue's presence and expiry; it builds and signs nothing, and the signing key is never in GitHub nor in this repository.
 - No published file over 100 MB (GitHub Pages's cap); `publish` refuses one.
-- A new extension gets a row in README's table and its own README.
+- A new extension gets a row in README's table, its own README and its DEVELOPMENT.md.
 
 ### Design
 
