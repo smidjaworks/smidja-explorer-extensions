@@ -6,7 +6,7 @@
   "name": "smidja",
   "level": "signed",
   "identities": [],
-  "created": "2026-12-15T07:32:36Z",
+  "created": "2026-12-15T14:28:48Z",
   "items": 2,
   "reviewedVersions": 0
  },
@@ -15,11 +15,11 @@
    "kind": "extension",
    "name": "smidja.dead-links",
    "publisher": "smidja",
-   "version": "0.1.0",
-   "sha256": "8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc",
-   "size": 35945,
+   "version": "0.1.1",
+   "sha256": "3560434683b44b3bee552bfdae6996a60a312f0a802a0cf776be0dbaa59282a7",
+   "size": 40163,
    "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
-   "submitted": "2026-12-15T07:32:36Z",
+   "submitted": "2026-12-15T14:28:48Z",
    "targets": [
     {
      "product": "explorer",
@@ -39,14 +39,14 @@
      },
      "license": "MIT",
      "image": {
-      "ref": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+      "ref": "ghcr.io/smidjaworks/dead-links:0.1.1@sha256:811fbe356b7038c5f39ea648c350f98eb26016c4f8015669bd85b8b6d640e253",
       "platforms": [
        {
         "platform": "linux/amd64",
-        "size": 3907480
+        "size": 3909981
        }
       ],
-      "checked": "2026-12-15T07:32:36Z"
+      "checked": "2026-12-15T14:28:48Z"
      },
      "attributes": {
       "protocol": [
@@ -80,7 +80,7 @@
        1
       ],
       "id": "dead-links",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "name": "%name%",
       "about": "%about%",
       "icon": {
@@ -127,7 +127,7 @@
       "checksKey": true,
       "run": {
        "runtime": "docker",
-       "image": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+       "image": "ghcr.io/smidjaworks/dead-links:0.1.1@sha256:811fbe356b7038c5f39ea648c350f98eb26016c4f8015669bd85b8b6d640e253",
        "port": 8080,
        "idleAfterMinutes": 10
       }
@@ -135,10 +135,10 @@
     }
    ],
    "readme": {
-    "sha256": "42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6",
-    "size": 3959
+    "sha256": "be9c328a1a91982c6fb306e28cc17c9cc513a8056a7ada38cf2edb18dc8fd377",
+    "size": 4290
    },
-   "notes": "The first version (milestone M1).\n\n- Check links, on a folder or on picked files: every address of the pictures' sources is asked whether it is still there, four at a time and two at most on one host.\n- A picture whose page is gone (404, 410, a site that does not resolve, a refused connection) is tagged `dead link`; a server error or a timeout is never counted as dead.\n- A toast at the end of a run with the counts of the whole run.",
+   "notes": "- A picture saved from this computer (`localhost`, such as a local image generator) is no longer tagged `dead link`: the checker runs in a container and cannot reach it, so it counts as could not check. The same goes for an address of your home network that does not answer.\n- A site that says \"not found\" to the checker's first, short request is asked again in full before the page counts as gone.\n- The toast counts each address once: a dead post shared by five pictures is one dead link on five pictures.\n- Pictures tagged by mistake with 0.1.0 keep the tag: remove it by hand.",
    "checks": [
     {
      "id": "image",

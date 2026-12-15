@@ -1,9 +1,9 @@
 {
  "format": 1,
  "product": "explorer",
- "serial": 1797319956,
- "generated": "2026-12-15T07:32:36Z",
- "expires": "2027-01-14T07:32:36Z",
+ "serial": 1797344928,
+ "generated": "2026-12-15T14:28:48Z",
+ "expires": "2027-01-14T14:28:48Z",
  "kind": "extension",
  "items": [
   {
@@ -14,13 +14,13 @@
    },
    "versions": [
     {
-     "version": "0.1.0",
-     "url": "/smidja-explorer-extensions/v1/packages/86/8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc.smidja-extension",
-     "sha256": "8600d5e8686b942673f72c625b465ec18eca0188c9972fb3dbd2290fbac186dc",
-     "size": 35945,
+     "version": "0.1.1",
+     "url": "/smidja-explorer-extensions/v1/packages/35/3560434683b44b3bee552bfdae6996a60a312f0a802a0cf776be0dbaa59282a7.smidja-extension",
+     "sha256": "3560434683b44b3bee552bfdae6996a60a312f0a802a0cf776be0dbaa59282a7",
+     "size": 40163,
      "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
      "level": "signed",
-     "published": "2026-12-15T07:32:36Z",
+     "published": "2026-12-15T14:28:48Z",
      "title": {
       "cs": "Kontrola mrtvých odkazů",
       "en": "Dead link checker"
@@ -56,18 +56,18 @@
       }
      },
      "image": {
-      "ref": "ghcr.io/smidjaworks/dead-links:0.1.0@sha256:b04fc88970045e7fdea1f5c00be60159b3c9663bca6acede08e45f664d78edf3",
+      "ref": "ghcr.io/smidjaworks/dead-links:0.1.1@sha256:811fbe356b7038c5f39ea648c350f98eb26016c4f8015669bd85b8b6d640e253",
       "platforms": [
        {
         "platform": "linux/amd64",
-        "size": 3907480
+        "size": 3909981
        }
       ]
      },
-     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/42/42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6.md",
-     "readmeSha256": "42ad11cb8c87b69edf7ee6fd162caca1a87be038a524881fbcb2254fdae70cd6",
-     "readmeSize": 3959,
-     "notes": "The first version (milestone M1).\n\n- Check links, on a folder or on picked files: every address of the pictures' sources is asked whether it is still there, four at a time and two at most on one host.\n- A picture whose page is gone (404, 410, a site that does not resolve, a refused connection) is tagged `dead link`; a server error or a timeout is never counted as dead.\n- A toast at the end of a run with the counts of the whole run.",
+     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/be/be9c328a1a91982c6fb306e28cc17c9cc513a8056a7ada38cf2edb18dc8fd377.md",
+     "readmeSha256": "be9c328a1a91982c6fb306e28cc17c9cc513a8056a7ada38cf2edb18dc8fd377",
+     "readmeSize": 4290,
+     "notes": "- A picture saved from this computer (`localhost`, such as a local image generator) is no longer tagged `dead link`: the checker runs in a container and cannot reach it, so it counts as could not check. The same goes for an address of your home network that does not answer.\n- A site that says \"not found\" to the checker's first, short request is asked again in full before the page counts as gone.\n- The toast counts each address once: a dead post shared by five pictures is one dead link on five pictures.\n- Pictures tagged by mistake with 0.1.0 keep the tag: remove it by hand.",
      "checks": [
       {
        "id": "image",
@@ -105,13 +105,13 @@
    },
    "versions": [
     {
-     "version": "0.1.0",
-     "url": "/smidja-explorer-extensions/v1/packages/22/22501ac886723e2b7408e6892dc3bc3b42324b37c89896297583e21e32753b24.smidja-extension",
-     "sha256": "22501ac886723e2b7408e6892dc3bc3b42324b37c89896297583e21e32753b24",
-     "size": 17234,
+     "version": "0.1.1",
+     "url": "/smidja-explorer-extensions/v1/packages/98/982d7ad174768f5abf022fae56d9e93017c4dd3db30f0ea461a5f283cfdfd664.smidja-extension",
+     "sha256": "982d7ad174768f5abf022fae56d9e93017c4dd3db30f0ea461a5f283cfdfd664",
+     "size": 17850,
      "key": "ed25519:gbgenea7vz72ozp3cc3lwkw6a4",
      "level": "signed",
-     "published": "2026-12-15T07:32:36Z",
+     "published": "2026-12-15T14:28:48Z",
      "title": {
       "cs": "Časovač kresby gest",
       "en": "Gesture drawing timer"
@@ -146,18 +146,18 @@
       }
      },
      "image": {
-      "ref": "ghcr.io/smidjaworks/gesture-timer:0.1.0@sha256:ac8ac330faa9c40b2deef62acc74feb5a51ebacb3488175efe22a4cc227efece",
+      "ref": "ghcr.io/smidjaworks/gesture-timer:0.1.1@sha256:595f96505d65bfa99a32bc9f052452e2c0874a5be0cd23a44003d355159ee015",
       "platforms": [
        {
         "platform": "linux/amd64",
-        "size": 3653634
+        "size": 3653723
        }
       ]
      },
-     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/5e/5ec791fa7118fcbeb707977998e765e23f310d829bc0bdd04454e0f2e99f7bf2.md",
-     "readmeSha256": "5ec791fa7118fcbeb707977998e765e23f310d829bc0bdd04454e0f2e99f7bf2",
-     "readmeSize": 3516,
-     "notes": "The first version: a tool tab, Gesture drawing, with the session's settings (a search, 30 seconds to 5 minutes a picture, up to 200 pictures) and a timer of its own that shows each picture, counts down, pauses and skips, and lists the pictures drawn at the end.",
+     "readmeUrl": "/smidja-explorer-extensions/v1/readmes/74/74d79a0ee2503b49e44f9a7222b8302a68e4b34ede214e4f88387660c366ae9c.md",
+     "readmeSha256": "74d79a0ee2503b49e44f9a7222b8302a68e4b34ede214e4f88387660c366ae9c",
+     "readmeSize": 3545,
+     "notes": "- The toast at the end says how long you drew, not how long the pictures could have stayed: skipped time is not counted.\n- Time goes by the clock, so a picture does not stay longer while another window covers the timer.\n- Space presses a button reached with the Tab key, and pauses everywhere else.\n- A click opens the picture on screen, also while the next one loads.",
      "checks": [
       {
        "id": "image",
