@@ -46,6 +46,8 @@ task publish [-- -key <file>] [-- -live]
                                   every extension checked, packed and signed, then the static
                                   marketplace source in dist/site, read back as the app reads it;
                                   -live also runs the conformance check on each Go extension (publishing.md)
+task landing                      the source's landing page written anew into dist/site, without a key;
+                                  publish writes it too (publishing.md)
 task pages                        dist/site committed as the local branch gh-pages (never pushed)
 task new    -- <id>               extensions/<id> from templates/go-docker, added to go.work
 ```

@@ -10,8 +10,8 @@
 </p>
 
 > **Early development.** The extensions are published, but smidja explorer itself has no release
-> yet. The dead link checker has run in
-> the app; the gesture drawing timer passes its tests but has not been tried in the app yet.
+> yet. The dead link checker has run in the app; the gesture drawing timer passes its tests but has
+> not been tried in the app yet.
 
 ## The extensions
 
@@ -87,4 +87,4 @@ explorer reads with the publisher's key pinned. The key, the images and each rel
 
 ## Licences
 
-[MIT](LICENSE). The programs use only Go's standard library. The tests use [santhosh-tekuri/jsonschema](https://github.com/santhosh-tekuri/jsonschema) (Apache-2.0), [dlclark/regexp2](https://github.com/dlclark/regexp2) (MIT) and `golang.org/x/text` (BSD-3-Clause), through `kit/exttest`; none is in a built program or image.
+[MIT](LICENSE). The programs use only Go's standard library. The tests use [santhosh-tekuri/jsonschema](https://github.com/santhosh-tekuri/jsonschema) (Apache-2.0), [dlclark/regexp2](https://github.com/dlclark/regexp2) (MIT) and `golang.org/x/text` (BSD-3-Clause), through `kit/exttest`; none is in a built program or image. The published page's font is [Geist](https://github.com/vercel/geist-font) (OFL-1.1, `tools/ext/landing/Geist-OFL.txt`).

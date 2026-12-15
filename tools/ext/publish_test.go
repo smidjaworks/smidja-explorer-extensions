@@ -67,6 +67,7 @@ func (f *fakeTools) static(args []string) error {
 	if err := os.MkdirAll(filepath.Dir(catalog), 0o755); err != nil {
 		return err
 	}
+	write(f.t, filepath.Join(filepath.Dir(catalog), "kinds", "extension", "index.json"), testIndex)
 	return os.WriteFile(catalog, []byte(`{"format":1}`), 0o644)
 }
 
@@ -107,6 +108,7 @@ func fixture(t *testing.T) (publishing, *fakeTools) {
 	write(t, filepath.Join(root, "extensions", "draft", "extension.json"), fmt.Sprintf(manifest, "draft", "draft", strings.Repeat("0", 64)))
 	write(t, filepath.Join(root, "market", "static.json"), `{"products": [], "publishers": [{"id": "smidja", "name": "smidja", "keys": []}]}`)
 	write(t, filepath.Join(root, "market", "publisher.pub"), "# the publisher's key\n"+pubText+"\n")
+	write(t, filepath.Join(root, "docs", "images", "logo.svg"), "<svg/>")
 	key := filepath.Join(t.TempDir(), "smidja.key")
 	write(t, key, base64.StdEncoding.EncodeToString(priv.Seed())+"\n")
 	f := &fakeTools{t: t, pub: pubText}
@@ -128,6 +130,9 @@ func TestPublish(t *testing.T) {
 		t.Errorf("checks %q, want %q", f.ran, want)
 	}
 	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "packages", "ready-0.1.0.smidja-extension")); err != nil {
+		t.Error(err)
+	}
+	if _, err := os.Stat(filepath.Join(p.r.root, "dist", "site", "index.html")); err != nil {
 		t.Error(err)
 	}
 }

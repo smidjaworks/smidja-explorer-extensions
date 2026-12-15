@@ -10,7 +10,7 @@ The extensions are published as a **static marketplace source**: the smidja mark
 4. [GitHub Pages](#github-once) switched on for `gh-pages`.
 5. The workflow `pages` run by hand from the Actions tab: it passes once the catalogue is there.
 
-The site is data for the app. It has no web page: opening its address in a browser answers 404, and that is not a fault.
+The site is data for the app, with a [landing page](#the-landing-page) for a person who opens its address.
 
 ## The key
 
@@ -54,6 +54,7 @@ git push origin gh-pages
 
 ```
 dist/site/.nojekyll
+dist/site/index.html, assets/                             the landing page
 dist/site/v1/key, v1/kinds                                the source's key, the kinds
 dist/site/v1/products/explorer/catalog.json, .sig         the catalogue
 dist/site/v1/products/explorer/kinds/extension/index.json, .sig
@@ -64,6 +65,10 @@ dist/site/v1/icons/…, v1/items/extension/<name>
 ## What the app shows
 
 Besides the manifest, the marketplace reads two files of each package (its decision 0015): `README.md`, shown on the extension's page, and the section of `CHANGELOG.md` under the heading naming the version (`## 0.1.0`), shown as the version's release notes on the page and in Updates' What changes. `publish` also tells the source which checks it ran on each release (`product-check`, and `conformance` with `-live`): they go into the configuration `marketplace static` reads (`checks`, written in the temporary copy of `static.json`), and the app lists them under What was checked as the publisher's, beside the source's own (the package, the signature, the manifest). A new version gets its changelog section before it is published.
+
+## The landing page
+
+`index.html` and `assets/` are for people: what the extensions are and how to install one. `publish` writes them from the index it just built, so the page lists what the app is offered. The template and the style are in `tools/ext/landing/`, in the marketplace's layout and smidja explorer's colours (Paper, and Graphite where the system is dark); it runs no script and loads nothing from another site. No product reads it and it is not signed, so a change of the page alone needs no key: with the published source still in `dist/site`, `task landing`, `task pages`, and push.
 
 ## The address
 

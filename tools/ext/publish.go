@@ -133,6 +133,9 @@ func (p publishing) publish() error {
 	if err := p.build(packages, site, pubs, priv, ran); err != nil {
 		return err
 	}
+	if err := p.r.writeLanding(site); err != nil {
+		return err
+	}
 	if err := checkSizes(site, pagesFileCap); err != nil {
 		return err
 	}
