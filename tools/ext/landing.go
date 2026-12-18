@@ -20,6 +20,9 @@ import (
 // repoURL is this repository on GitHub, which the page links to.
 const repoURL = "https://github.com/smidjaworks/smidja-explorer-extensions"
 
+// appURL is smidja explorer's own site, which the header and the footer link to.
+const appURL = "https://smidjaworks.github.io/smidja-explorer/"
+
 //go:embed landing
 var landingFiles embed.FS
 
@@ -90,14 +93,14 @@ func (r repo) writeLanding(site string) error {
 
 // landingData is what the page's template is given.
 type landingData struct {
-	Repo, Key string
-	Items     []landingItem
+	Repo, App, Key string
+	Items          []landingItem
 }
 
 // page is the index as the page shows it: each extension at its first
 // listed version, the newest, in English.
 func (x landingIndex) page() landingData {
-	data := landingData{Repo: repoURL}
+	data := landingData{Repo: repoURL, App: appURL}
 	for _, it := range x.Items {
 		if len(it.Versions) == 0 {
 			continue

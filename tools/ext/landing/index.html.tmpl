@@ -11,75 +11,91 @@
 </head>
 <body>
 <a class="skip" href="#extensions">Skip to the extensions</a>
-<div class="page">
-  <header class="head">
-    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28">smidja explorer extensions</a>
-    <nav aria-label="Page">
-      <a href="#extensions">Extensions</a>
-      <a href="#install">Install</a>
-      <a href="{{.Repo}}">GitHub</a>
+<header class="head">
+  <div class="head__bar">
+    <a class="wordmark" href="./"><img src="assets/logo.svg" alt="" width="32" height="32">smidja explorer extensions</a>
+    <nav class="head__nav" aria-label="Page">
+      <a class="head__link" href="#extensions">Extensions</a>
+      <a class="head__link" href="#install">Install</a>
+      <a class="head__link" href="#yours">Your library</a>
     </nav>
-  </header>
+    <span class="head__end">
+      <a class="head__link" href="{{.App}}">smidja explorer</a>
+      <a class="btn btn--primary" href="{{.Repo}}"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Source code</a>
+    </span>
+  </div>
+</header>
 
-  <main>
+<main>
+  <div class="band band--top"><div class="band__inner">
     <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <h1 id="hero-title">More for your reference library.</h1>
+      <div class="hero__words">
+        <span class="kicker">Extensions for smidja explorer</span>
+        <h1 id="hero-title">More for your reference library</h1>
         <p class="lead">Small tools that add to smidja explorer, the Windows file explorer built around a library of reference images. Pick the ones you want.</p>
+        <ul class="points">
+          <li><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>Signed by their publisher</li>
+          <li><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>Run on your computer only</li>
+          <li><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>Your files are never touched</li>
+        </ul>
         <p class="actions">
-          <a class="btn btn--main" href="#install">How to install</a>
-          <a class="btn" href="{{.Repo}}#make-your-own">Make your own</a>
+          <a class="btn btn--main" href="#install"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h2.2a1.3 1.3 0 1 1 2.6 0H10v2.2a1.3 1.3 0 1 1 0 2.6V13H7.8a1.3 1.3 0 1 0-2.6 0H3V10.3a1.3 1.3 0 1 0 0-2.6z"/></svg>How to install</a>
+          <a class="btn btn--plain" href="{{.Repo}}#make-your-own"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5C6.8 3.5 5 3 2.5 3v9.5c2.5 0 4.3.5 5.5 1.5 1.2-1 3-1.5 5.5-1.5V3C11 3 9.2 3.5 8 4.5zM8 4.5V14"/></svg>Make your own</a>
         </p>
       </div>
-      <img class="hero__logo" src="assets/logo.svg" alt="" width="192" height="192">
+      <div class="hero__figure"><img src="assets/logo.svg" alt="" width="176" height="176"></div>
     </section>
+  </div></div>
 
-    <section class="part" id="extensions" aria-labelledby="extensions-title">
-      <h2 id="extensions-title">The extensions</h2>
-      <ul class="cards">
+  <div class="band band--panel" id="extensions"><div class="band__inner">
+    <div class="heading"><h2>The extensions</h2><p>Each one is listed in the app, under Extensions, Discover.</p></div>
+    <ul class="cards">
 {{- range .Items}}
-        <li class="card">
-          <div class="card__head">
-            {{if .Icon}}<img src="{{.Icon}}" alt="" width="48" height="48">{{end}}
-            <div>
-              <h3><a href="{{.Page}}">{{.Title}}</a></h3>
-              <p class="by">{{.Publisher}} · {{.Version}}</p>
-            </div>
+      <li class="card">
+        <div class="card__head">
+          {{if .Icon}}<img src="{{.Icon}}" alt="" width="40" height="40">{{end}}
+          <div>
+            <h3><a href="{{.Page}}">{{.Title}}</a></h3>
+            <p class="mute">{{.Publisher}} · {{.Version}}</p>
           </div>
-          <p class="about">{{.About}}</p>
-          <p class="card__foot">
-            <span class="stamp"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Signed</span>
-            {{if eq .Runtime "docker"}}<span class="by">Runs in Docker</span>{{end}}
-          </p>
-        </li>
+        </div>
+        <p class="mute">{{.About}}</p>
+        <p class="card__foot">
+          <span class="trust"><svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>Signed</span>
+          {{if eq .Runtime "docker"}}<span class="mute">Runs in Docker</span>{{end}}
+        </p>
+      </li>
 {{- end}}
-      </ul>
-    </section>
+    </ul>
+  </div></div>
 
-    <section class="part" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install one</h2>
-      <p class="note">smidja explorer is in early development and has no public release yet. In the app:</p>
-      <ol class="steps">
-        <li><h3>Start Docker Desktop</h3><p>The extensions run in containers. The app downloads an extension's image the first time.</p></li>
-        <li><h3>Open Extensions</h3><p>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> and choose Discover. These extensions are listed there already.</p></li>
-        <li><h3>Review and install</h3><p>The app shows what the extension asks for. Nothing runs until you press Install.</p></li>
-      </ol>
-    </section>
+  <div class="band" id="install"><div class="band__inner">
+    <div class="heading"><h2>Install one</h2><p>smidja explorer is in early development and has no public release yet. In the app:</p></div>
+    <ol class="cards steps">
+      <li class="card card--panel"><h3>Start Docker Desktop</h3><p class="mute">The extensions run in containers. The app downloads an extension's image the first time.</p></li>
+      <li class="card card--panel"><h3>Open Extensions</h3><p class="mute">Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> and choose Discover. These extensions are listed there already.</p></li>
+      <li class="card card--panel"><h3>Review and install</h3><p class="mute">The app shows what the extension asks for. Nothing runs until you press Install.</p></li>
+    </ol>
+  </div></div>
 
-    <section class="part" aria-labelledby="yours-title">
-      <h2 id="yours-title">Your library stays yours</h2>
-      <ul class="facts">
-        <li><h3>Files are never touched</h3><p>No extension here deletes, moves, renames or overwrites one.</p></li>
-        <li><h3>You choose what each is given</h3><p>Permissions are yours to grant, and to take back later.</p></li>
-        <li><h3>Signed releases</h3><p>The app checks every package against this publisher's key before it installs it.</p></li>
-      </ul>
-    </section>
-  </main>
+  <div class="band band--panel" id="yours"><div class="band__inner">
+    <div class="heading"><h2>Your library stays yours</h2></div>
+    <ul class="cards">
+      <li class="card"><h3>Files are never touched</h3><p class="mute">No extension here deletes, moves, renames or overwrites one.</p></li>
+      <li class="card"><h3>You choose what each is given</h3><p class="mute">Permissions are yours to grant, and to take back later.</p></li>
+      <li class="card"><h3>Signed releases</h3><p class="mute">The app checks every package against this publisher's key before it installs it.</p></li>
+    </ul>
+  </div></div>
+</main>
 
+<div class="band band--foot">
   <footer class="foot">
-    <p>Free and open source, under the MIT licence.</p>
-    <p><a href="{{.Repo}}">Source code</a> <a href="v1/products/explorer/catalog.json">Catalogue</a></p>
-    {{if .Key}}<p class="key">Signing key <code>{{.Key}}</code></p>{{end}}
+    <div class="foot__cols">
+      <div class="foot__col"><a class="wordmark" href="./"><img src="assets/logo.svg" alt="" width="32" height="32">smidja explorer extensions</a><p class="mute">Free and open source, under the MIT licence.</p></div>
+      <div class="foot__col"><span class="foot__label">Extensions</span><ul>{{range .Items}}<li><a href="{{.Page}}">{{.Title}}</a></li>{{end}}</ul></div>
+      <div class="foot__col"><span class="foot__label">About</span><ul><li><a href="{{.App}}">smidja explorer</a></li><li><a href="{{.Repo}}">Source code on GitHub</a></li><li><a href="v1/products/explorer/catalog.json">Catalogue</a></li></ul></div>
+    </div>
+    {{if .Key}}<p class="foot__note">Signing key <code>{{.Key}}</code></p>{{end}}
   </footer>
 </div>
 </body>

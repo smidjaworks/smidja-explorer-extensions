@@ -29,7 +29,7 @@ func TestLanding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Ready &lt;one&gt;", "What it does", "0.2.0", "ed25519:abc", `src="/base/v1/icons/a.svg"`, repoURL + "/tree/main/extensions/ready", "Runs in Docker"} {
+	for _, want := range []string{"Ready &lt;one&gt;", "What it does", "0.2.0", "ed25519:abc", `src="/base/v1/icons/a.svg"`, repoURL + "/tree/main/extensions/ready", "Runs in Docker", `href="` + appURL + `"`} {
 		if !strings.Contains(string(raw), want) {
 			t.Errorf("the page lacks %q", want)
 		}
